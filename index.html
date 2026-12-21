@@ -409,13 +409,13 @@ const home=()=>{const done=CATS.filter(c=>PROG[c.id]).length;
   $('#prog').textContent=done===CATS.length?'خلصت كل الفئات! ⚜️ فيك تعيد أي فئة لتحسّن نتيجتك':`خلصت ${done} من ${CATS.length} فئات`;
   $('#pbar').style.width=done/CATS.length*100+'%';
   $('#tiles').innerHTML=CATS.map(c=>{const p=PROG[c.id];return `<button class="tile ${p?'done':''}" data-c="${c.id}"><span class="ic ${c.cls}">${c.svg?c.svg:c.img?`<img src="${c.img}" alt="">`:`<span class="emo">${c.ic}</span>`}</span><b>${c.n}</b><span class="st">${p?`خلصتها · أفضل نتيجة ${p.b}%`:'ما بلّشت بعد'}</span></button>`}).join('');
-  go('home')};
+  go('home');webBoss()};
 $('#tiles').onclick=e=>{const t=e.target.closest('.tile');if(t)study(t.dataset.c)};
 document.querySelectorAll('[data-home]').forEach(b=>b.onclick=home);
 let rstArm=0;
 $('#rst').onclick=async()=>{const r=$('#rst');if(!rstArm){rstArm=1;r.textContent='متأكد؟ اكبس كمان مرة';setTimeout(()=>{rstArm=0;r.textContent='إعادة ضبط تقدّمي'},4000);return}
   rstArm=0;PROG={};saveLocal();r.textContent='إعادة ضبط تقدّمي';
-  try{if(DB&&UID)await DB.doc('scores/'+UID).delete()}catch(e){}
+  try{if(WEB)await fetch('/api/scores?id='+WID,{method:'DELETE'});else if(DB&&UID)await DB.doc('scores/'+UID).delete()}catch(e){}
   home()};
 
 /* ---------- study ---------- */
@@ -505,6 +505,14 @@ const done=()=>{const pc=Math.round(score/Q.length*100),old=PROG[cur.id],rec=!ol
 
 /* ---------- shared leaderboard ---------- */
 let DB=null,UID=null;
+/* web mode (outside Claude, e.g. Vercel): scores go to /api/scores; typing ch.wassim as the name shows everyone's results */
+const WEB=!(window.claude&&window.claude.use);
+let WID='';try{WID=localStorage.getItem('pn_id')||'';if(!WID){WID=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('pn_id',WID)}}catch(e){WID=WID||Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('')}
+const isBoss=()=>PN.toLowerCase().replace(/\s+/g,'')==='ch.wassim';
+const webSave=()=>fetch('/api/scores',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:WID,name:PN,c:PROG})});
+let webTimer=null;
+const webLoad=async()=>{try{const r=await fetch('/api/scores?viewer='+encodeURIComponent(PN),{cache:'no-store'});if(!r.ok){lbNote(r.status===503?'قاعدة النتائج مش موصولة بعد على Vercel.':'ما قدرنا نجيب النتائج.');return}drawLB(await r.json())}catch(e){lbNote('ما قدرنا نجيب النتائج. تأكد من الإنترنت.')}};
+const webBoss=()=>{const on=WEB&&isBoss();$('#lbbox').hidden=!on;clearInterval(webTimer);if(on){lbNote('جارٍ التحميل…');webLoad();webTimer=setInterval(()=>{if($('#s-home').classList.contains('on'))webLoad()},30000)}};
 const lbNote=t=>$('#lbnote').textContent=t;
 const IDS=new Set(CATS.map(c=>c.id)),own=p=>Object.entries(p||{}).filter(([k])=>IDS.has(k)).map(e=>e[1]);
 const sum=p=>own(p).reduce((a,x)=>a+(Number(x?.b)||0),0);
@@ -513,11 +521,11 @@ const drawLB=rows=>{rows=rows.map(r=>({...r,d:own(r.c).length,t:sum(r.c)})).sort
   $('#sc').innerHTML=`<thead><tr><th>الاسم</th><th>خلص</th><th>المعدّل</th>${CATS.map(c=>`<th>${c.n}</th>`).join('')}<th>آخر مرة</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.name||'—')}</td><td>${r.d}/${CATS.length}</td><td class="${cl(r.d?Math.round(r.t/r.d):null)}">${r.d?Math.round(r.t/r.d)+'%':'—'}</td>${CATS.map(c=>{const x=r.c&&r.c[c.id];const b=x?Number(x.b)||0:null;return `<td class="${cl(b)}">${x?b+'%'+(x.n>1?` <span class="num">×${Number(x.n)||1}</span>`:''):'—'}</td>`}).join('')}<td class="num">${r.at?new Date(Number(r.at)).toLocaleDateString('ar-LB',{day:'numeric',month:'short'}):''}</td></tr>`).join('')}</tbody>`;
   lbNote(rows.length?`${rows.length} كشاف قدّموا امتحانات · الأخضر 80% وفوق، الأحمر تحت 50%`:'ما حدا قدّم امتحان بعد.')};
 const tmo=setTimeout(()=>{if(!UID)lbNote('النتائج غير متاحة الآن. تأكد أنك مسجّل الدخول في Claude.')},10000);
-const saveDB=async()=>{const m=$('#savemsg');if(!DB||!UID){if(m)m.textContent='النتيجة محفوظة على جهازك.';return}
+const saveDB=async()=>{const m=$('#savemsg');if(WEB){try{const r=await webSave();if(m)m.textContent=r.ok?'✓ انحفظت نتيجتك':'النتيجة محفوظة على جهازك.'}catch(e){if(m)m.textContent='النتيجة محفوظة على جهازك.'}return}if(!DB||!UID){if(m)m.textContent='النتيجة محفوظة على جهازك.';return}
   try{await DB.doc('scores/'+UID).set({name:PN,c:PROG,at:Date.now()});if(m)m.textContent='✓ انحفظت نتيجتك'}
   catch(e){if(m)m.textContent='نتيجتك محفوظة على جهازك. لتوصل للقائد، اطلب منه صلاحية المشاركة بالصفحة.'}};
-const syncName=()=>{if(DB&&UID&&Object.keys(PROG).length)DB.doc('scores/'+UID).set({name:PN,c:PROG,at:Date.now()}).catch(()=>{})};
-(async()=>{try{
+const syncName=()=>{if(WEB){if(Object.keys(PROG).length)webSave().catch(()=>{});return}if(DB&&UID&&Object.keys(PROG).length)DB.doc('scores/'+UID).set({name:PN,c:PROG,at:Date.now()}).catch(()=>{})};
+(async()=>{if(WEB){clearTimeout(tmo);return}try{
   DB=await window.claude?.use?.('db');const U=await window.claude?.use?.('user');
   if(!DB||!U){clearTimeout(tmo);lbNote('لوحة الصدارة غير متاحة. سجّل الدخول في Claude.');return}
   UID=await U.id();
