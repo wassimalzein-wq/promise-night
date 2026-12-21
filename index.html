@@ -1,32 +1,531 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>SCOUTVENTURE – The Ultimate Scouting Challenge</title>
-<meta name="description" content="A scouting adventure game: Morse, semaphore, knots, compass, first aid, missions, badges and live patrol competitions.">
-<meta name="theme-color" content="#0c1f15">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon.svg">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;600;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>كشافة صيدا الأول — تعلّم واختبر</title>
+<meta name="claude:search" content="تطبيق تعلّم كشفي بسيط: يكتب الكشاف اسمه، ثم يختار فئة من شبكة أيقونات (ألقاب حسب الحيوانات، القسم والشريعة، التحية، تاريخ اللورد، الشارات)، يدرسها ثم يقدّم اختباراً عنها. تُعلَّم الفئة كمنتهية مع النتيجة، والقائد بيشوف نتائج الكل.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Noto+Color+Emoji&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1f15);--ink:light-dark(#10241a,#eef5ef);--soft:light-dark(#f1f6f2,#14301f);--line:light-dark(#d8e4da,#25432f);--mut:light-dark(#4d6455,#a9c0ae);--green:#13633a;--gold:#f2b705;--red:#d7262b;--card:light-dark(#ffffff,#123020);--ok:#1a9a50}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Tajawal,"Segoe UI",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Tajawal,sans-serif;font-weight:800;line-height:1.15;margin:0}
+h2{font-size:clamp(26px,5vw,36px)}
+.w{max-width:900px;margin-inline:auto;padding-inline:18px}
+.emo{font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;line-height:1}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.scr{display:none}.scr.on{display:block}
+.go{background:var(--gold);color:#1b1400;border:0;border-radius:999px;padding:13px 28px;font-weight:800;font-size:18px;min-height:50px}
+.go.alt{background:var(--soft);color:var(--ink)}
+.num{font-size:14px;color:var(--mut)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
-<div id="app"><div class="splash"><div><h1 style="color:#f6cf62">SCOUTVENTURE</h1><p style="color:#d8c8a2">Lighting the campfire…</p></div></div></div>
-<div id="runner" role="dialog" aria-modal="true" aria-label="Challenge"></div>
-<div id="modal" role="dialog" aria-modal="true"><div class="box" id="mbox"></div></div>
-<div id="toasts" aria-live="polite"></div>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js"></script>
-<script src="backend.js"></script>
-<script src="content.js"></script>
-<script src="app.js"></script>
-<script src="games.js"></script>
-<script src="leader.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" async></script>
+
+<!-- ============ NAME SCREEN ============ -->
+<style>
+#s-name{min-height:100vh;background:var(--green);color:#fff}
+#s-name.on{display:grid;place-items:center;padding:30px 18px}
+.namebox{width:100%;max-width:440px;text-align:center}
+.namebox svg{width:150px;height:150px}
+.namebox h1{font-size:clamp(32px,8vw,46px);margin:10px 0 6px}
+.namebox p{color:#d9efe0;margin:0 0 22px}
+#pname{width:100%;font:inherit;font-size:20px;padding:14px 16px;border:0;border-radius:16px;margin-bottom:14px;text-align:center;color:#10241a;background:#fff}
+#nerr{color:#ffd2d2;min-height:24px;font-weight:700}
+.sub{color:var(--gold);font-weight:800;font-size:14px}
+</style>
+<section class="scr on" id="s-name">
+  <div class="namebox">
+    <svg viewBox="0 0 200 200" aria-hidden="true"><g transform="translate(100 104)">
+      <path d="M0-82C16-62 22-40 14-18 10-6 8 4 8 14L-8 14C-8 4-10-6-14-18-22-40-16-62 0-82Z" fill="#f2b705" stroke="#d7262b" stroke-width="4"/>
+      <path d="M8 6C22-18 52-22 62-4 70 10 58 30 40 26 50 16 46 2 34 4 22 6 16 16 10 18Z" fill="#f2b705" stroke="#d7262b" stroke-width="4"/>
+      <path d="M-8 6C-22-18-52-22-62-4-70 10-58 30-40 26-50 16-46 2-34 4-22 6-16 16-10 18Z" fill="#f2b705" stroke="#d7262b" stroke-width="4"/>
+      <rect x="-26" y="14" width="52" height="11" rx="5" fill="#f2b705" stroke="#d7262b" stroke-width="3"/>
+      <path d="M-7 25 0 62 7 25Z" fill="#f2b705" stroke="#d7262b" stroke-width="3"/>
+      <path d="M0-52-9-36h5l-8 12h6l-9 12h30l-9-12h6l-8-12h5Z" fill="#13633a"/><rect x="-2" y="-12" width="4" height="7" fill="#7a4a1c"/>
+    </g></svg>
+    <div class="sub">جمعية الكشاف اللبناني · فوج صيدا الأول</div>
+    <h1>تحضيرات ليلة الوعد</h1>
+    <p>هون بتتدرّب على كل شي لازم تعرفه لليلة الوعد. اكتب اسمك الكامل لتبدأ.</p>
+    <form id="nform"><input id="pname" autocomplete="name" placeholder="الاسم الكامل" maxlength="40"><button class="go" style="width:100%">يلّا نبدأ</button></form>
+    <div id="nerr"></div>
+  </div>
+</section>
+
+<!-- ============ HOME ============ -->
+<style>
+.top{background:var(--green);color:#fff;padding:22px 0 26px}
+.top .w{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.top h2{font-size:clamp(24px,5vw,32px)}
+.top p{margin:4px 0 0;color:#d9efe0}
+.chg{background:#ffffff22;border:0;color:#fff;border-radius:999px;padding:8px 14px;min-height:44px;font-weight:700}
+.pbar{height:10px;background:#ffffff33;border-radius:9px;overflow:hidden;margin-top:14px}
+.pbar i{display:block;height:100%;background:var(--gold);transition:width .4s}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;padding-block:24px}
+.tile{border:2px solid var(--line);background:var(--card);border-radius:22px;padding:18px 10px 14px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;position:relative;min-height:190px}
+.tile:hover{border-color:var(--green)}
+.tile .ic{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font-size:46px;overflow:hidden}
+.tile .ic img{width:100%;height:100%;object-fit:cover}
+.tile b{font-size:17px;line-height:1.3}
+.tile .st{font-size:13.5px;color:var(--mut)}
+.tile.done{border-color:var(--ok)}
+.tile.done .st{color:var(--ok);font-weight:800}
+.tile.done::after{content:"✓";position:absolute;top:10px;inset-inline-start:12px;width:28px;height:28px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-weight:800}
+.c-b{background:#dcecff}.c-c{background:#ffe7c2}.c-s{background:#cdf1f3}.c-r{background:#dff3cf}.c-o{background:#f6e0ef}.c-x{background:#fff1c7}
+.lb{background:var(--soft);border-radius:22px;padding:20px;margin-bottom:40px}
+.lb ol{list-style:none;padding:0;margin:10px 0 0}
+.lb li{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line)}
+.lb .rk{width:36px;height:36px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-weight:800}
+.lb li:nth-child(1) .rk{background:#f2b705;color:#1b1400}.lb li:nth-child(2) .rk{background:#c9cfd6;color:#111}.lb li:nth-child(3) .rk{background:#d08a4a;color:#fff}
+.lb .nm2{font-weight:800}.lb .pc{font-family:Tajawal;font-size:22px;color:var(--green);text-align:center;line-height:1.1}
+.lb .pc small{display:block;font:500 12px Tajawal;color:var(--mut)}
+.lb li.me{background:#f2b70526;border-radius:12px}
+.scroll{overflow-x:auto;max-width:100%}
+.sc{border-collapse:collapse;width:100%;min-width:640px;font-size:14px;margin-top:8px}
+.sc th,.sc td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+.sc th{font-size:12.5px;color:var(--mut);font-weight:700}
+.sc td:first-child,.sc th:first-child{text-align:start;font-weight:800;position:sticky;inset-inline-start:0;background:var(--soft)}
+.sc .ok2{color:var(--ok);font-weight:800}.sc .lo{color:var(--red);font-weight:800}
+</style>
+<section class="scr" id="s-home">
+  <div class="top"><div class="w">
+    <div><h2 id="hello">أهلاً</h2><p class="sub" style="margin:0 0 4px">تحضيرات ليلة الوعد ⚜️</p><p id="prog"></p></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="chg" id="chg">تغيير الاسم</button><button class="chg" id="rst">إعادة ضبط تقدّمي</button></div>
+    <div class="pbar" style="flex-basis:100%"><i id="pbar" style="width:0"></i></div>
+  </div></div>
+  <div class="w">
+    <div class="tiles" id="tiles"></div>
+    <div class="lb" id="lbbox" hidden>
+      <h3 style="font-size:24px">🔒 نتائج الكشافة <span class="num">(إلك بس، ما حدا غيرك بيشوفها)</span></h3>
+      <p class="num" id="lbnote">جارٍ التحميل…</p>
+      <div class="scroll"><table class="sc" id="sc"></table></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ STUDY ============ -->
+<style>
+.hd{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.hd .w{display:flex;align-items:center;gap:12px;padding-block:10px}
+.back{border:0;background:var(--soft);border-radius:999px;padding:8px 16px;min-height:44px;font-weight:800}
+.hd h3{font-size:20px;flex:1}
+.lead{color:var(--mut);margin:16px 0}
+.pane{display:none;padding-bottom:20px}.pane.on{display:block}
+.foot{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:26px 0 18px;text-align:center}
+/* flashcards */
+.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.fc{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:0;text-align:center;overflow:hidden;display:flex;flex-direction:column;width:100%}
+.fc .ph{aspect-ratio:4/3;display:grid;place-items:center;font-size:64px;overflow:hidden}
+.fc .ph img{width:100%;height:100%;object-fit:cover}
+.fc .an{font-family:Tajawal;font-size:20px;font-weight:700;padding:10px 8px 0}
+.fc .ds{font-size:13.5px;color:var(--mut);line-height:1.4;padding:2px 8px 10px;flex:1}
+.fc .bk{background:var(--green);color:#fff;padding:10px;font-weight:800;font-size:16px}
+.fc .bk small{display:block;font-weight:500;font-size:13px;color:#cfe9d7}
+/* fawj */
+.tile .ic img.hand{width:auto;height:70px;object-fit:contain;margin-top:10px}
+.tile .ic:has(img.hand){background:#fff1c7}
+.ic2 img,.fc .ph img,.tile .ic img{object-position:top}
+.ic2:has(img),.tile .ic:has(img),.fc .ph:has(img){background:radial-gradient(circle at 50% 40%,#2e8a57,#13633a)}
+.qpic img{background:radial-gradient(circle at 50% 40%,#2e8a57,#13633a)}
+.unit{font-size:21px;margin:20px 0 10px;display:flex;align-items:center;gap:10px}
+.unit .bdg{width:60px;height:16px}
+.ld .en{direction:ltr;text-align:end;font-size:13px;color:var(--mut)}
+.ld.big{grid-template-columns:84px minmax(0,1fr)}.ld.big .ic2{width:84px;height:84px}
+/* leaders */
+.lds{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-bottom:12px}
+.ld{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center}
+.ld .ic2{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:34px;background:var(--soft);overflow:hidden}
+.ld .ic2 img{width:100%;height:100%;object-fit:cover}
+.ld h4{margin:0;font-size:18px}.ld .rl{color:var(--mut);font-size:14.5px}
+.ld .tt{color:var(--red);font-weight:800}.ld .bdg{width:70px;height:18px}
+/* oath */
+.panel{background:var(--soft);border-radius:22px;padding:20px;margin-bottom:16px}
+.oath li{font-size:20px;font-weight:700;margin:10px 0}
+.law{list-style:none;padding:0;margin:14px 0 0}
+.law li{display:grid;grid-template-columns:42px minmax(0,1fr);gap:10px;align-items:center;background:var(--card);border-radius:14px;padding:10px 12px;margin-bottom:8px;font-weight:500}
+.law b{width:38px;height:38px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center}
+/* salute */
+.hand{display:flex;justify-content:center;align-items:flex-end;gap:10px;height:220px;margin:10px 0 0}
+.fg{width:58px;border-radius:30px 30px 10px 10px;background:linear-gradient(#f6d3b3,#e9b48b);position:relative;display:flex;justify-content:center}
+.fg span{position:absolute;bottom:calc(100% + 8px);white-space:nowrap;background:var(--green);color:#fff;font-weight:800;padding:4px 12px;border-radius:999px;font-size:15px}
+.palm{width:200px;height:70px;background:linear-gradient(#e9b48b,#dda27a);border-radius:10px 10px 40px 40px;margin:0 auto}
+.sal{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:22px}
+.sal div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.sal b{color:var(--red);display:block;font-size:17px}
+/* history */
+.tl div{display:grid;grid-template-columns:100px minmax(0,1fr);gap:14px;padding:10px 0;border-bottom:1px dashed var(--line);align-items:baseline}
+.tl b{font-family:Tajawal;font-size:21px;color:light-dark(var(--green),#7fd3a0)}
+.tl .hi b{color:var(--red)}
+.names{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.names div{background:var(--soft);border-radius:16px;padding:14px}
+.names i{font-style:normal;direction:ltr;display:block;font-weight:800;text-align:left}
+/* badges */
+.bdg{display:inline-flex;width:90px;height:22px;border-radius:3px;border:1px solid #0005;overflow:hidden;vertical-align:middle;justify-content:center;align-items:stretch}
+.bdg i{width:34%;display:flex;align-items:center;justify-content:center}.bdg svg{height:100%}
+.bt{width:100%;border-collapse:collapse;margin-bottom:22px}
+.bt td{padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+.bt td:first-child{font-weight:700}.bt td:last-child{color:var(--mut);font-size:15px}
+.bgrp{font-size:21px;margin:18px 0 6px}
+</style>
+<section class="scr" id="s-study">
+  <div class="hd"><div class="w"><button class="back" data-home>→ رجوع</button><h3 id="stTitle"></h3></div></div>
+  <div class="w">
+    <div class="pane" id="p-tot">
+      <p class="lead">الألقاب مقسّمة: مفوضية المنطقة، المفوضية العامة، قيادة الفوج، والقدامى (الملقّبين من جدول ألقاب الفوج بلا رتبة حالية). على كل بطاقة: صاحب اللقب ولقبه.</p>
+      <div class="tg" id="tg"></div>
+    </div>
+    <div class="pane" id="p-fawj">
+      <p class="lead">قيادة فوج صيدا الأول للسنة الكشفية 2026–2027: كل قائد مع وحدته ورتبته وشارة رتبته.</p>
+      <div id="fj"></div>
+    </div>
+    <div class="pane" id="p-leaders">
+      <p class="lead">مفوضية الجنوب: كل قائد مع منصبه وشارة رتبته ولقبه الكشفي.</p>
+      <div class="lds" id="lds"></div>
+      <p class="num">اختصارات: م.م.م = مساعد مفوض منطقة · م.م.م.م = معاون مساعد مفوض منطقة · م. قائد = مساعد قائد.</p>
+    </div>
+    <div class="pane" id="p-general">
+      <p class="lead">المفوضية العامة: كل قائد مع منصبه وشارة رتبته ولقبه الكشفي.</p>
+      <div class="lds" id="gcs"></div>
+    </div>
+    <div class="pane" id="p-oath">
+      <div class="panel"><h2>القسم</h2>
+        <p style="font-size:19px;margin:14px 0 4px">أعاهدُ واعدةً/واعداً بشرفي أن:</p>
+        <ol class="oath"><li>أقومَ بواجبي نحو الله والوطن</li><li>أساعدَ النّاس في كل حين</li><li>أطيعَ قانون الكشّاف وأحياه</li></ol>
+        <p class="num">جمعية الكشاف اللبناني تأسست سنة <b>1935</b>، وفوج صيدا الأول سنة <b>1960</b>.</p></div>
+      <div class="panel"><h2>الشريعة</h2><ol class="law" id="law"></ol></div>
+    </div>
+    <div class="pane" id="p-salute">
+      <p class="lead">ثلاثة أصابع مرفوعة، والإبهام يضغط على الخنصر.</p>
+      <div class="panel">
+        <img src="img/salute.png" alt="التحية الكشفية ومعنى كل إصبع" style="display:block;width:100%;max-width:560px;margin:0 auto;background:#fff;border-radius:16px;padding:10px">
+        <div class="sal" id="sal"></div>
+      </div>
+    </div>
+    <div class="pane" id="p-history">
+      <div class="names" style="margin-top:16px"><div>اسم اللورد الكامل<i>Lord Robert Stephenson Smyth Baden-Powell of Gilwell</i></div><div>اسم زوجة اللورد<i>Mary Olave St. Clair Soames</i></div></div>
+      <div class="tl" id="tl"></div>
+    </div>
+    <div class="pane" id="p-badges">
+      <p class="lead">القاعدة السهلة: المفوض لونه بالوسط على أبيض، والمساعد العكس. في المنطقة الأرضية زرقاء، وفي الفوج مساعد القائد بالوسط بنّي.</p>
+      <div id="badges"></div>
+    </div>
+    <div class="foot"><button class="go" id="toQuiz">خلصت دراسة، بدي أعمل الامتحان ←</button></div>
+  </div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<style>
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;margin-block:20px 40px;box-shadow:0 10px 30px #0001}
+.prog{height:8px;background:var(--soft);border-radius:9px;overflow:hidden;margin-bottom:16px}
+.prog i{display:block;height:100%;background:var(--gold);transition:width .3s}
+.qhead{display:flex;justify-content:space-between;color:var(--mut);font-size:14px;margin-bottom:8px}
+.qpic{text-align:center;margin:6px auto 10px;font-size:64px}
+.qpic img{width:min(100%,240px);aspect-ratio:1;object-fit:cover;border-radius:16px}
+.qtext{font-size:22px;font-weight:800;margin:4px 0 16px;line-height:1.4}
+.opts{display:grid;gap:10px}
+.opts button{text-align:start;border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:12px 16px;min-height:52px;font-size:17px;font-weight:600;display:flex;gap:10px;align-items:center}
+.opts button:hover:not(:disabled){border-color:var(--green)}
+.opts .ok{border-color:var(--ok);background:#1a9a5022}.opts .bad{border-color:var(--red);background:#d7262b1f}
+.fb{margin-top:14px;font-weight:800;min-height:28px}
+.res{text-align:center}
+.score{font-family:Tajawal;font-size:76px;color:var(--green);line-height:1}
+.rev{text-align:start;margin-top:18px}.rev div{border-bottom:1px solid var(--line);padding:10px 0;font-size:15px}
+.rev b{color:var(--red)}.rev em{font-style:normal;color:var(--ok);font-weight:800}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+.bigb .bdg{width:150px;height:36px}
+</style>
+<section class="scr" id="s-quiz">
+  <div class="hd"><div class="w"><button class="back" data-home>→ الرئيسية</button><h3 id="qTitle"></h3></div></div>
+  <div class="w"><div class="qcard" id="qplay"></div></div>
+</section>
+
+<script>
+{
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.random()*a.length|0];
+/* real animal photos go here: PHOTO['النسر']='url' — falls back to an illustration */
+const PHOTO={};
+/* photo of the leader who holds the totem: PPHOTO['اسم الشخص']='img/x.jpg' */
+const PPHOTO={'أحمد عنتر':'img/c/AhmadAntar.webp','كايد الميعاري':'img/c/r_kayed.webp','كريم اليمن':'img/c/r_karim.webp','وائل وهبي':'img/c/r_wael.webp','محمد سبع أعين':'img/c/r_sabaa.webp','سبين بخور':'img/c/r_sabine.webp','غيدا موسى':'img/c/r_ghidam.webp','أميرة ديراني':'img/c/r_amira.webp','عدنان ضحى':'img/c/r_adnan.webp','إبراهيم مكاري':'img/c/r_makari.webp','أحمد يونس':'img/c/g_younes.webp','ريم وهبي':'img/c/g_reem.webp','عادل الرواس':'img/c/g_adel.webp','شربل شيباني':'img/c/g_charbel.webp','عبد الحميد المقدح':'img/c/g_abdulhamid.webp','بوليت الأشقر':'img/c/g_paulette.webp','الياس غرّه':'img/c/g_elias.webp','سارة نادر':'img/c/g_sara.webp','طه حرب':'img/c/g_taha.webp','مي رزق':'img/c/g_may.webp','ليلى مروّه':'img/c/g_layla.webp','يارا الزقة':'img/c/g_yaraz.webp','مصطفى بساط':'img/c/g_mustafa.webp','ميليسا الياس':'img/c/g_melissa.webp','آلاء قبلاوي':'img/c/g_alaa.webp','كريم حمدان':'img/c/g_karimh.webp','جيني شلغانيان':'img/c/g_jenny.webp','إيلي حداد':'img/c/g_elie.webp'};
+const pic=(a,x)=>x&&PPHOTO[x.n]?`<img src="${PPHOTO[x.n]}" alt="${esc(x.n)}">`:PHOTO[a.k]?`<img src="${PHOTO[a.k]}" alt="${esc(a.k)}">`:`<span class="emo">${a.e}</span>`;
+
+const CAT={b:['طيور','🦅','c-b'],c:['القطط الكبيرة','🐆','c-c'],s:['كائنات البحر','🐋','c-s'],r:['زواحف','🐍','c-r'],o:['ثدييات وحيوانات أخرى','🦊','c-o']};
+const AN={
+'النسر':['🦅','b','طائر جارح كبير، ملك السماء'],'البوم الأبيض':['🦉','b','البومة الثلجية البيضاء'],'العقاب':['🦅','b','العقاب الذهبي، طائر جارح قوي'],'الهاربي':['🦅','b','عقاب الهاربي، من أقوى الطيور الجارحة'],'الشاهين':['🦅','b','صقر الشاهين، أسرع طائر في العالم'],'الشيهانة':['🦅','b','أنثى الصقر'],'الباشق':['🦅','b','صقر صغير سريع'],'الدوري':['🐦','b','عصفور الدوري'],'الهدهد':['🐦','b','طائر بتاج من الريش'],'الماندرين':['🦆','b','بطة الماندرين الملوّنة'],
+'الكاراكال':['🐈','c','قط بري بأذنين طويلتين بخصل سوداء'],'الليوبارد':['🐆','c','النمر المرقّط (Leopard)'],'الفهد':['🐆','c','الفهد'],'الآمور':['🐅','c','نمر آمور (Amur)'],'الشبل':['🦁','c','صغير الأسد'],'الشيتا':['🐆','c','الفهد الصياد، أسرع حيوان بري'],'الليث':['🦁','c','من أسماء الأسد'],'الكوجر':['🐆','c','أسد الجبال الأمريكي (Cougar)'],'الكوغر':['🐆','c','أسد الجبال الأمريكي (Cougar)'],'اليغور':['🐆','c','اليغور (Jaguar)'],'الأونسيا':['🐆','c','نمر الثلوج (Ounce)'],'النمر':['🐅','c','النمر'],'الوشق':['🐈','c','قط بري بخصل على الأذنين (Lynx)'],'الهر':['🐈','c','القط'],'الأنمر':['🐅','c',''],
+'الفاكيتا':['🐬','s','أصغر خنزير بحر في العالم (Vaquita)'],'الطوربيد':['🐟','s','سمكة الرعّاد الكهربائية (Torpedo)'],'الحوت':['🐋','s','أكبر كائن على الأرض'],'ثعلب البحر':['🦦','s','قضاعة البحر (Sea otter)'],
+'الكوبرا':['🐍','r','أفعى الكوبرا'],'الكيمن':['🐊','r','تمساح أمريكي (Caiman)'],'الصل':['🐍','r','نوع من الأفاعي'],
+'الغزالة':['🦌','o','الغزالة'],'الغزال':['🦌','o','الغزال'],'الشادن':['🦌','o','صغير الغزال'],'الرنّة':['🦌','o','حيوان الرنّة'],'الكوكا':['🦘','o','حيوان كيسي صغير مبتسم من أستراليا (Quokka)'],'الكنغر':['🦘','o','الكنغر'],'الثعلب':['🦊','o','الثعلب'],'الهجرس':['🦊','o','صغير الثعلب'],'ابن آوى':['🐺','o','ابن آوى (Jackal)'],'الذئب':['🐺','o','الذئب'],'الهايينا':['🐾','o','الضبع (Hyena)'],'المهر':['🐴','o','صغير الحصان'],'الباندا الأحمر':['🦝','o','الباندا الحمراء (Red panda)'],'الكناري':['🐤','b','طائر الكناري المغرّد'],'البوم':['🦉','b','البومة'],'الميركات':['🐾','o','حيوان السرقاط (Meerkat)'],'اللبؤة':['🦁','c','أنثى الأسد'],'الفايتر':['🐟','s','سمكة الفايتر الملوّنة (Betta)'],'الزرافة':['🦒','o','أطول حيوان في العالم'],'الدبيب الأبيض':['🐻‍❄️','o','الدب القطبي'],'الجمل':['🐫','o','سفينة الصحراء'],'الحمل':['🐑','o','صغير الخروف'],'النحلة':['🐝','o','النحلة'],'الماموث':['🦣','o','فيل منقرض من العصر الجليدي'],'النمس':['🐾','o','النمس (Mongoose)'],'الدبيب':['🐻','o','الدبّ'],'الديسم':['🐻','o','ولد الدبّ'],'البار':['🐾','o',''],'العوبر':['🐾','o',''],'السنداوة':['🐾','o',''],'الهرجس':['🐾','o','']
+};
+const animalOf=t=>{const k=Object.keys(AN).sort((a,b)=>b.length-a.length).find(k=>t.startsWith(k));return k?{k,adj:t.slice(k.length).trim(),e:AN[k][0],c:AN[k][1],d:AN[k][2]}:{k:t,adj:'',e:'🐾',c:'o',d:''}};
+
+const C={w:'#ffffff',bl:'#3b6fe0',br:'#8a4a12',gr:'#c4c4c4',bu:'#7a0b0b',go:'#c9970a',na:'#0b1f8f',or:'#ff6a00',pk:'#ff9fcf',pi:'#ff9fcf',ye:'#ffe600',gn:'#0b6b26',rd:'#e0251b',li:'#9b3466',gd:'#f6c000'};
+const LBF='<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#e0251b"/><rect y="5" width="30" height="10" fill="#fff"/><path d="M15 5.6l-3 3.4h1.6l-2.6 3h1.8l-2.3 2.4h9l-2.3-2.4h1.8l-2.6-3h1.6z" fill="#0b6b26"/></svg>';
+const LBF_WIDE='<svg viewBox="0 0 90 20" style="width:100%;height:100%" preserveAspectRatio="xMidYMid slice"><rect width="90" height="20" fill="#e0251b"/><rect y="5" width="90" height="10" fill="#fff"/><path d="M45 5.6l-3 3.4h1.6l-2.6 3h1.8l-2.3 2.4h9l-2.3-2.4h1.8l-2.6-3h1.6z" fill="#0b6b26"/></svg>';
+const ASF='<svg viewBox="0 0 30 20" preserveAspectRatio="none"><rect width="30" height="7" fill="#e0251b"/><rect y="7" width="30" height="6" fill="#ffe600"/><rect y="13" width="30" height="7" fill="#2a9a3a"/></svg>';
+const FULL=s=>s.replace('<svg ','<svg style="width:100%;height:100%" preserveAspectRatio="none" ');
+const bdg=(o,c)=>{ if(o==='asf')return `<span class="bdg">${FULL(ASF)}</span>`;
+  const mid=c==='lbf'?`<i>${LBF}</i>`:c==='asf'?`<i>${ASF}</i>`:c?`<i style="background:${C[c]}"></i>`:'';
+  return `<span class="bdg" style="background:${o==='lbf'?'#fff':C[o]}">${o==='lbf'?LBF_WIDE:mid}</span>`};
+const CN={w:'أبيض',bl:'أزرق',br:'بنّي',gr:'رمادي',bu:'خمري',go:'ذهبي',na:'كحلي',or:'برتقالي',pk:'زهر',pi:'وردي',ye:'أصفر',gn:'أخضر',rd:'أحمر',li:'ليلكي',gd:'ذهبي',lbf:'العلم اللبناني',asf:'علم الجمعية'};
+const desc=(o,c)=>o==='lbf'||o==='asf'?CN[o]:c?`${CN[o]} وبالوسط ${CN[c]}`:CN[o];
+const BAD=[];
+const grp=(g,rows)=>rows.forEach(([r,o,c])=>BAD.push({g,r,o,c}));
+grp('الجمعية والهيئة الإدارية',[['الرئيس الفخري','gd','lbf'],['رئيس الجمعية','lbf'],['نائب الرئيس','li','lbf'],['أمين السر','li'],['أمين الصندوق','li'],['مستشار','li'],['مساعدو قادة أعضاء الهيئة الإدارية','li','br']]);
+const pairs=[['تنمية القيادات','or'],['الإداري','gr'],['المالي','na'],['العلاقات العامة والإعلام','go'],['فرع القنادس','pk'],['فرع الجراميز والزهرات','ye'],['فرع الكشافة والمرشدات','gn'],['فرع الجوالة والرائدات','rd'],['الموسيقى','bu']];
+grp('المفوضية العامة',[['المفوض العام','asf'],['نائب المفوض العام','w','asf'],...pairs.flatMap(([n,k])=>[['مفوض '+n,'w',k],['مساعد مفوض '+n,k,'w']])]);
+grp('مجالس المفوضيات (المنطقة)',[['مفوض المنطقة','bl'],['نائب مفوض المنطقة','bl','br'],['مساعد مفوض المنطقة للإدارة','bl','gr'],['معاون مساعد مفوض المنطقة للإدارة','gr','bl'],['مساعد مفوض المنطقة للموسيقى','bl','bu'],['مساعد مفوض المنطقة للعلاقات العامة والإعلام','bl','go'],['مساعد مفوض المنطقة للمالية','bl','na'],['مساعد مفوض المنطقة لتنمية القيادات','bl','or'],['مساعد مفوض المنطقة لفرع القنادس','bl','pk'],['مساعد مفوض المنطقة لفرع الجراميز والزهرات','bl','ye'],['مساعد مفوض المنطقة لفرع الكشافة والمرشدات','bl','gn'],['مساعد مفوض المنطقة لفرع الجوالة والرائدات','bl','rd']]);
+grp('الفوج',[['قائد فوج','or'],['قائد الإداري','gr'],['قائد قنادس','pi'],['قائد قطيع','ye'],['قائد فرقة / مرشدات','gn'],['قائد عشيرة','rd']].flatMap(([n,k])=>[[n,k],['مساعد '+n,k,'br']]));
+
+const LD=[
+[1,'كايد الميعاري','مفوض الجنوب','النسر الرزين',['bl'],'kayed'],
+[2,'كريم اليمن','نائب مفوض الجنوب','البوم الأبيض الرصين',['bl','br'],'karim'],
+[3,'وائل وهبي','م.م.م لتنمية القيادات','الليوبارد الكفوء',['bl','or'],'wael'],
+[4,'محمد سبع أعين','م.م.م للإدارة','الكاراكال المنظم',['bl','gr'],'sabaa'],
+[5,'محمد ميقاتي','معاون م.م.م للإدارة','',['gr','bl'],'mikati'],
+[6,'أحمد إسماعيل','م.م.م للمالية','',['bl','na'],'ismail'],
+[7,'سبين بخور','م.م.م للعلاقات العامة والإعلام','الكوكا المتقنة',['bl','go'],'sabine'],
+[8,'فرح جبيلي','م.م.م لفرع القنادس','',['bl','pk'],'farah'],
+[9,'غيدا موسى','م.م.م لفرع الجراميز والزهرات','الفاكيتا الدؤوبة',['bl','ye'],'ghidam'],
+[10,'أميرة ديراني','م.م.م لفرع الكشافة والمرشدات','الغزالة الوزينة',['bl','gn'],'amira'],
+[11,'عدنان ضحى','م.م.م لفرع الجوالة والرائدات','الآمور الجسور',['bl','rd'],'adnan'],
+[12,'حنين حجازي','قائدة فوج صيدا الأول','',['or'],'haneen2'],
+[13,'عماد صيّاد','قائد فوج صيدا الخامس','',['or'],'imad'],
+[14,'إبراهيم مكاري','قائد فوج صيدا السادس','الفهد المجتهد',['or'],'makari'],
+[15,'ربيع الخليل','مساعد قائد الفرقة الموسيقية','',null,'rabih'],
+[16,'لارا حجازي','مساعدة قائد فوج صيدا الرابع','',['or','br'],'lara']];
+/* general commission (photos to come) */
+const GC=[
+['بوليت الأشقر','المفوض العام','الكناري المنظّمة',['asf'],'paulette'],
+['الياس غرّه','نائب المفوض العام','البوم المتفاني',['w','asf'],'elias'],
+['أحمد يونس','المفوض الإداري','المهر المجد',['w','gr'],'younes'],
+['سارة نادر','مساعد مفوض إداري','الماندرين المثابرة',['gr','w'],'sara'],
+['طه حرب','المفوض المالي','الميركات الأمين',['w','na'],'taha'],
+['مي رزق','مفوض العلاقات العامة والإعلام','الوشق المندفعة',['w','go'],'may'],
+['ليلى مروّه','مساعد مفوض العلاقات العامة والإعلام','الغزالة اليقظة',['go','w'],'layla'],
+['ريم وهبي','مفوض تنمية القيادات','الأونسيا المتمرّسة',['w','or'],'reem'],
+['يارا الزقة','مساعد مفوض تنمية القيادات','اللبؤة المرشدة',['or','w'],'yaraz'],
+['نور سالم','مساعد مفوض القنادس','',['pk','w'],'noor'],
+['مصطفى بساط','مفوض الجراميز والزهرات','الدبيب الأبيض الضحوك',['w','ye'],'mustafa'],
+['شربل شيباني','مفوض الكشافة والمرشدات','الكوغر الثائر',['w','gn'],'charbel'],
+['عبد الحميد المقدح','مساعد مفوض الكشافة والمرشدات','الباندا الأحمر الركين',['gn','w'],'abdulhamid'],
+['ميليسا الياس','مفوض الجوالة والرائدات','الغزالة المتباهية',['w','rd'],'melissa'],
+['آلاء قبلاوي','مساعد مفوض الجوالة والرائدات','الفايتر المثابرة',['rd','w'],'alaa'],
+['عادل رواس','مفوض الموسيقى','الشبل الجذل',['w','bu'],'adel'],
+['كريم حمدان','مفوض بيروت','الليوبارد الشغوف',['bl'],'karimh'],
+['جيني شلغانيان','مفوض البقاع','الزرافة اللبقة',['bl'],'jenny'],
+['كايد الميعاري','مفوض الجنوب','النسر الرزين',['bl'],'kayedg'],
+['إيلي حداد','مفوض الجبل','النسر الرصين',['bl'],'elie']].map(([a,r,t,b,f])=>[a,r,t,b,'img/c/g_'+f+'.webp']);
+const TT=[
+['لبنى لطفي المرابط','النحلة الدؤوبة','',1969,''],['محمد غدار','الدبيب الضاحك','',1973,''],['سامي غدار','الجمل الصبور','',1974,''],['رمزي تبشراني','الحمل الوديع','',1974,''],
+['وسيم الدرة','الهر الناعم','ماهر غندور',1992,'قرنايل'],['لبنى الدادا','الحمل الهادئ','ماهر غندور',1992,'قرنايل'],['أحمد الحاج حسين','الدوري الماكر','وسيم الدرة',1994,'قرنايل'],['هادي حمود','ابن آوى المندفع','رامي هنوش',1999,'عميق - البقاع'],
+['زين أبو ظهر','الهدهد المتباهي','هادي حمود',2009,'رياق'],['سامر مسلماني','الصل المجتهد','هادي حمود',2009,'رياق'],['تامر غدار','الليث الرزين','زين أبو ظهر',2010,'رياق'],['علي السعودي','النمس اللعوب','زين أبو ظهر',2010,'رياق'],
+['لينور الحريري','الشادن المتألقة','هادي حمود',2015,'عاليه'],['ماهر السايس','الذئب المقدام','خالد جنجلو',2015,'عاليه'],['ماهر القهوجي','الكنغر المعطاء','هادي حمود',2015,'عاليه'],['أحمد كساب','الغزال الدقيق','هادي حمود',2015,'عاليه'],['محمود بديع','اليغور الدؤوب','هادي حمود',2015,'عاليه'],
+['محمد مكاري','الهرجس المتفاني','هادي حمود',2016,'مدرسة الأميركان - صيدا'],
+['أحمد بديع','الكوجر الصاخب','محمود بديع',2018,'عين زحلتا'],['رهام إسماعيل','الرنّة الشغوفة','يحيى الأسدي',2018,'عين زحلتا'],['عروب بديع','الشيتا الحازمة','محمد فياض',2018,'عين زحلتا'],['فؤاد ميقاتي','الماموث الصنديد','يحيى الأسدي',2018,'عين زحلتا'],['محمد الحريري','الشاهين الرشيد','لينور الحريري',2018,'عين زحلتا'],['محمد كساب','الكيمن الباسل','أحمد كساب',2018,'عين زحلتا'],
+['نادر صباغ','العوبر المتقن','محمد يحيى الأسدي',2020,'البرامية - صيدا'],['كايد الميعاري','النسر الرزين','محمد يحيى الأسدي',2020,'البرامية - صيدا'],
+['ريم وهبي','الأونسيا المتمرّسة','آية الأسدي',2022,'البرامية - صيدا'],['حمزة جمعة','الأنمر المؤازر','محمد الحريري',2022,'البرامية - صيدا'],['هاني ميقاتي','النمر المغامر','أحمد بديع',2022,'البرامية - صيدا'],['عبد الحليم الديماسي','الهايينا الخلوق','أحمد بديع',2022,'البرامية - صيدا'],
+['وائل وهبي','الليوبارد الكفوء','كايد الميعاري',2023,'البرامية - صيدا'],['مريانا عنتر','الكوبرا المتزنة','كايد الميعاري',2023,'البرامية - صيدا'],
+['امير صالح','الهجرس المتأني','كايد الميعاري',2024,'زحلة'],['بسام بزري','الهاربي الحصين','كايد الميعاري',2024,'زحلة'],['عدنان ضحى','الآمور الجسور','وائل وهبي',2024,'زحلة'],
+['الحسن الغندور','الباشق الشغوف','محمد الحريري',2025,'زحلة'],
+['محمد عدلوني','الثعلب المتميز'],['كريم اليمن','البوم الأبيض الرصين'],['عادل الرواس','الشبل الجذل'],['مصطفى نوام','البار اللبق'],['محي الدين ابو ظهر','العقاب الهادئ'],['نور الحلبي','الوشق المتفانية'],['مصطفى قهوجي','الطوربيد المتفنن'],['طاهر حجازي','الحوت الرصين'],['هدى اسماعيل','الشيهانة المتمكنة'],['يحيى الأسدي','الدبيب اليقظ'],['آية الأسدي','السنداوة المقدامة'],['أحمد يونس','المهر المجد'],['حسن سبع اعين','ثعلب البحر الخدين'],['ريم عسيران','الماندرين المتألقة'],
+['محمد سبع أعين','الكاراكال المنظم'],['غيدا موسى','الفاكيتا الدؤوبة'],['أميرة ديراني','الغزالة الوزينة'],['إبراهيم مكاري','الفهد المجتهد'],['سبين بخور','الكوكا المتقنة'],['شربل شيباني','الكوغر الثائر'],['أحمد عنتر','الديسم النبيل'],['بوليت الأشقر','الكناري المنظّمة'],['الياس غرّه','البوم المتفاني'],['سارة نادر','الماندرين المثابرة'],['طه حرب','الميركات الأمين'],['مي رزق','الوشق المندفعة'],['ليلى مروّه','الغزالة اليقظة'],['يارا الزقة','اللبؤة المرشدة'],['مصطفى بساط','الدبيب الأبيض الضحوك'],['ميليسا الياس','الغزالة المتباهية'],['آلاء قبلاوي','الفايتر المثابرة'],['كريم حمدان','الليوبارد الشغوف'],['جيني شلغانيان','الزرافة اللبقة'],['إيلي حداد','النسر الرصين'],['عبد الحميد المقدح','الباندا الأحمر الركين']
+].map(([n,t,g='',y='',p=''])=>({n,t,g,y,p,a:animalOf(t)}));
+
+
+const LAW=['الكشاف يعمل ليثق الناس بشرفه','الكشاف مخلص لوطنه، لقادته، لذويه، ولمرؤوسيه','الكشاف يخدم ويخلص لقريبه','الكشاف صديق للجميع وأخ لكل كشاف','الكشاف شهم ورفيع الأخلاق','الكشاف يرى جمال الطبيعة ويحب نباتها وحيوانها','الكشاف مطيع بدون تردد ولا يأتي عملاً غير كامل','الكشاف سيّد أعصابه يشدو ويبتسم في المصاعب','الكشاف مقتصد ويعتني بمتاع غيره','الكشاف طاهر في أفكاره وأقواله وأعماله'];
+const SAL=[['الإصبع الأول (السبابة)','إخلاص'],['الإصبع الأوسط','طهارة'],['الإصبع الثالث (البنصر)','صدق'],['الإبهام','الرابطة الكشفية'],['الإبهام فوق الخنصر','الكبير يحمي الصغير، والصغير يحترم ويطيع الكبير'],['شكل الإبهام والخنصر','بسمة الكشاف'],['لماذا التحية باليد اليمنى؟','لأن الجنود كانوا يمسكون السيوف باليمنى، فصار الكشاف يؤدي التحية باليمنى ليُظهر السلام'],['لماذا السلام باليد اليسرى؟','لأنها الأقرب إلى القلب']];
+const HIS=[['22-2-1857','وُلد اللورد في لاند جاليو، إنكلترا'],['1888','حرب الزولو، وتعلّموا السلام باليد اليسرى'],['1899','حرب البوير، وكتب اللورد كتاب Aids to Scouting'],['1907','أول مخيّم تدريبي في جزيرة براونسي'],['1908','كتب اللورد كتاب «الكشافة للفتيان»'],['1909','أول رالي كشفي في Crystal Palace'],['1910','تأسّس الكشاف البحري والمرشدات'],['1912','تزوّج اللورد من Mary Olave التي أصبحت رئيسة للمرشدات في العالم'],['1914','تمّ شراء Gilwell Park كمركز للتدريب'],['1916','تأسّست الأشبال وكتاب الأشبال'],['1918','تأسّست حركة الجوّالة'],['1919','افتتاح Gilwell Park كمركز لتدريب القادة'],['1920','أول جامبوري، وعُيّن اللورد رئيساً للكشفية في العالم'],['1922','كتب اللورد كتاب الجوّالة «في طريق النجاح»'],['1926','تأسّس الكشاف المعاق'],['1927','تأسّس نظام الفوج'],['1928','تأسّس الكشاف البحري للأعماق'],['1931','أول روفرموت في سويسرا'],['1935','تأسّست جمعية الكشاف اللبناني',1],['1938','تقاعد اللورد وسافر إلى كينيا'],['1941','تأسّس الكشاف الجوّي'],['8-1-1941','توفّي اللورد في كينيا'],['1954','أول جامبوري عبر الإنترنت (JOTA)'],['1960','تأسّس فوج صيدا الأول',1],['1977','توفّيت Mary Olave']];
+
+
+
+/* ---------- Saida 1 group leadership 2026-2027 ---------- */
+const FJ=[
+['قيادة الفوج','حنين حجازي','Haneen Hijazi','قائدة الفوج',['or'],'Haneen'],
+['قيادة الفوج','ابراهيم عنتر','Ibrahim Antar','مساعد قائد الفوج',['or','br'],'Ibrahim'],
+['الإدارة','رسيل حبش','Raseel Habash','القائدة الإدارية',['gr'],'Raseel'],
+['الإدارة','سعد بيطار','Saad Bitar','مساعد القائد الإداري',['gr','br'],'Saad'],
+['الإدارة','محمد أسود','Mohammad Aswad','مساعد القائد الإداري',['gr','br'],'Aswad'],
+['القنادس','ماجد البرناوي','Majed Bernaoui','قائد القنادس',['pi'],'Majed'],
+['القنادس','عبد الرحمن مبدّر','Abed l rahman Mbadder','مساعد قائد القنادس',['pi','br'],'AbedMbadder'],
+['الأشبال (القطيع)','هلا عزام','Hala Azzam','قائدة القطيع',['ye'],'Hala'],
+['الأشبال (القطيع)','أحمد أبو زيد','Ahmad Abo Zeid','مساعد قائد القطيع',['ye','br'],'AhmadAboZeid'],
+['الأشبال (القطيع)','أحمد وهبي','Ahmad Wehbe','مساعد قائد القطيع',['ye','br'],'AhmadWehbe'],
+['الأشبال (القطيع)','أمير غساني','Amir Ghassani','مساعد قائد القطيع',['ye','br'],'Amir'],
+['الأشبال (القطيع)','يارا حسن','Yara Hassan','مساعدة قائدة القطيع',['ye','br'],'Yara'],
+['الكشافة (الفرقة)','رائد بساط','Raed Bsat','قائد فرقة الكشافة',['gn'],'Raed'],
+['الكشافة (الفرقة)','جاد عيسى','Jad Issa','مساعد قائد فرقة الكشافة',['gn','br'],'Jad'],
+['الكشافة (الفرقة)','وسيم الزين','Wassim Al Zein','مساعد قائد فرقة الكشافة',['gn','br'],'Wassim'],
+['المرشدات','لانا حجازي','Lana Hijazi','قائدة المرشدات',['gn'],'Lana'],
+['المرشدات','جويل وزني','Joelle Wazni','مساعدة قائدة المرشدات',['gn','br'],'Joelle'],
+['المرشدات','سلمى مرعي','Salma Merhi','مساعدة قائدة المرشدات',['gn','br'],'Salma'],
+['الرائدات','لين حجازي','Lynn Hijazi','قائدة الرائدات',['rd'],'Lynn'],
+['الرائدات','غيدا مكي','Ghida Makki','مساعدة قائدة الرائدات',['rd','br'],'Ghida'],
+['الجوالة (العشيرة)','أحمد قيلو','Ahmad Kayello','قائد عشيرة الجوالة',['rd'],'Kayello'],
+['الجوالة (العشيرة)','أحمد عنتر','Ahmad Antar','مساعد قائد عشيرة الجوالة',['rd','br'],'AhmadAntar','الديسم النبيل'],
+['الجوالة (العشيرة)','حبيب صياد','Habib Sayyad','مساعد قائد عشيرة الجوالة',['rd','br'],'Habib']
+].map(([u,ar,en,r,b,f,t=''])=>({u,ar,en,r,b,t,img:'img/c/'+f+'.webp'}));
+const face=p=>`<img src="${p.img}" alt="${esc(p.ar)}">`;
+/* ---------- totem sections ---------- */
+const RG=new Set(LD.map(l=>l[1])),GN=new Set(GC.map(g=>g[0]).concat(['عادل الرواس'])),FN=new Set(FJ.map(f=>f.ar));
+const secOf=nm=>RG.has(nm)?'region':GN.has(nm)?'general':FN.has(nm)?'fawj':'old';
+const TSEC=[['region','مفوضية المنطقة','👥'],['general','المفوضية العامة','🏛️'],['fawj','قيادة فوج صيدا الأول','⚜️'],['old','القدامى','📜']];
+const SALUTE_SVG='<svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true"><g fill="#f6cfa6" stroke="#7a4a2a" stroke-width="2.2" stroke-linejoin="round"><rect x="17" y="10" width="9" height="28" rx="4.5"/><rect x="27.5" y="5" width="9" height="33" rx="4.5"/><rect x="38" y="10" width="9" height="28" rx="4.5"/><path d="M15 34c0-4 3-6 7-6h22c4 0 7 3 7 7v8c0 9-7 15-16 15h-4c-9 0-16-6-16-15z"/><ellipse cx="45" cy="38" rx="5" ry="4"/><path d="M13 47c3-5 10-9 18-10 5-1 10-0.5 15 0.5" fill="none" stroke-width="7" stroke="#7a4a2a" stroke-linecap="round"/><path d="M13 47c3-5 10-9 18-10 5-1 10-0.5 15 0.5" fill="none" stroke-width="3.6" stroke="#f6cfa6" stroke-linecap="round"/></g><path d="M22 6l2-3M32 1v-1M42 6l-2-3" stroke="#f2b705" stroke-width="2" stroke-linecap="round"/></svg>';
+const CASTLE_SVG='<svg viewBox="0 0 64 64" style="width:100%;height:100%;margin-top:8px" aria-hidden="true"><g stroke="#7a5a2e" stroke-width="1.2" stroke-linejoin="round"><path d="M2 40h24v7H2z" fill="#d9b57c"/><path d="M5 47a3 3 0 0 1 6 0M14 47a3 3 0 0 1 6 0" fill="#3b6f9a"/><path d="M24 24h34v23H24z" fill="#dcb880"/><path d="M38 11h16v36H38z" fill="#e6c48c"/><path d="M26 19h10v28H26z" fill="#d2ab6e"/><path d="M38 11v-3h3v3h2.5v-3h3v3h2.5v-3h3v3h2v-3h-0" fill="#e6c48c"/><path d="M38 8h3v3h-3zM43.5 8h3v3h-3zM49 8h3v3h-3zM26 16h2.5v3H26zM30 16h2.5v3H30zM33.5 16h2.5v3h-2.5zM55 21h3v3h-3z" fill="#e6c48c"/></g><g fill="#5a3d1c"><path d="M44 18a2 2 0 0 1 4 0v4h-4zM44 30a2 2 0 0 1 4 0v4h-4zM29.5 26a1.5 1.5 0 0 1 3 0v3h-3zM29.5 35a1.5 1.5 0 0 1 3 0v3h-3zM55 31h2v4h-2z"/></g><path d="M0 47c4 0 4 2 8 2s4-2 8-2 4 2 8 2 4-2 8-2 4 2 8 2 4-2 8-2 4 2 8 2 4-2 8-2v17H0z" fill="#2e86c1"/><path d="M4 53c3 0 3 1.5 6 1.5S13 53 16 53M28 56c3 0 3 1.5 6 1.5s3-1.5 6-1.5M46 52c3 0 3 1.5 6 1.5s3-1.5 6-1.5" stroke="#bfe3f7" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>';
+const PATCH_SVG='<svg viewBox="0 0 64 64" style="width:80%;height:80%" aria-hidden="true"><rect x="5" y="9" width="54" height="46" rx="4" fill="#15151a"/><rect x="9" y="13" width="46" height="38" rx="1.5" fill="#5db6e6"/><path d="M27 22c9-3 16 1 16 9 0 7-4 11-8 13h-5l1-6 2-8z" fill="#2a2420"/><path d="M19 51c2-7 7-11 13-12h4c8 1 13 5 15 12z" fill="#f2d36c"/><path d="M25 35c3 2 5 3 9 3l-1 6c-3 0-6-2-8-4z" fill="#2a2420"/><path d="M28 23c-3 1-5 3-6 5l-.8 2.2 1.6.9-1.2 1.6 1.6 1-.4 2.8c1 2 4 3 7 3l2-8z" fill="#c8452c"/><path d="M23 23.5l20-3v4l-19.5 3z" fill="#f4efe6"/><g fill="#c8452c"><circle cx="28" cy="24.2" r=".9"/><circle cx="32" cy="23.6" r=".9"/><circle cx="36" cy="23" r=".9"/><circle cx="40" cy="22.4" r=".9"/></g><path d="M42 21c2-5 6-9 9-8 1 3-3 8-7 11z" fill="#d8392b"/><path d="M44 19c2-2 4-4 6-5" stroke="#8e1f17" stroke-width=".8" fill="none"/></svg>';
+const ASF_ICON='<svg viewBox="0 0 84 84" style="width:100%;height:100%" aria-hidden="true"><rect width="84" height="28" fill="#e0251b"/><rect y="28" width="84" height="28" fill="#ffd500"/><rect y="56" width="84" height="28" fill="#2a9a3a"/><g transform="translate(42 44) scale(.36)" fill="#fff" stroke="#13633a" stroke-width="5"><path d="M0-82C16-62 22-40 14-18 10-6 8 4 8 14L-8 14C-8 4-10-6-14-18-22-40-16-62 0-82Z"/><path d="M8 6C22-18 52-22 62-4 70 10 58 30 40 26 50 16 46 2 34 4 22 6 16 16 10 18Z"/><path d="M-8 6C-22-18-52-22-62-4-70 10-58 30-40 26-50 16-46 2-34 4-22 6-16 16-10 18Z"/><rect x="-26" y="14" width="52" height="11" rx="5"/><path d="M-7 25 0 62 7 25Z"/></g></svg>';
+const S1_ICON='<svg viewBox="0 0 84 84" style="width:100%;height:100%" aria-hidden="true"><rect width="84" height="28" fill="#e0251b"/><rect y="28" width="84" height="28" fill="#ffd500"/><rect y="56" width="84" height="28" fill="#2a9a3a"/><text x="42" y="55" text-anchor="middle" direction="ltr" font-family="Tajawal,Arial,sans-serif" font-weight="800" font-size="34" fill="#fff" stroke="#13633a" stroke-width="3" paint-order="stroke">S1</text></svg>';
+/* ---------- categories ---------- */
+ const CATS0=[
+ {id:'tot',n:'الألقاب الكشفية',ic:'🦅',cls:'c-x',pane:'tot',svg:PATCH_SVG},
+ {id:'fawj',n:'قيادة فوج صيدا الأول',ic:'⚜️',cls:'c-x',pane:'fawj',svg:S1_ICON},
+ {id:'leaders',n:'مفوضية المنطقة',ic:'👥',cls:'c-s',pane:'leaders',svg:CASTLE_SVG},
+ {id:'general',n:'المفوضية العامة',ic:'🏛️',cls:'c-x',pane:'general',svg:ASF_ICON},
+ {id:'oath',n:'القسم والشريعة',ic:'⚜️',cls:'c-x',pane:'oath'},
+ {id:'salute',n:'التحية الكشفية',ic:'🖐️',cls:'c-x',pane:'salute',svg:'<img class="hand" src="img/salute_hand.png" alt="">'},
+ {id:'history',n:'تاريخ اللورد',ic:'📜',cls:'c-x',pane:'history'},
+ {id:'badges',n:'الشارات',ic:'🎖️',cls:'c-x',pane:'badges'}];
+const CATS=[...CATS0.filter(c=>c.id==='fawj'),...CATS0.filter(c=>c.id!=='fawj')];
+
+/* ---------- state ---------- */
+let PN='',PROG={},cur=null;
+try{PN=localStorage.getItem('saida1name')||'';PROG=JSON.parse(localStorage.getItem('saida1prog')||'{}')||{}}catch(e){}
+const saveLocal=()=>{try{localStorage.setItem('saida1name',PN);localStorage.setItem('saida1prog',JSON.stringify(PROG))}catch(e){}};
+const go=id=>{document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));scrollTo(0,0)};
+
+/* ---------- name ---------- */
+$('#pname').value=PN;
+$('#nform').onsubmit=e=>{e.preventDefault();const v=$('#pname').value.trim();if(v.length<2){$('#nerr').textContent='اكتب اسمك الكامل';return}PN=v;saveLocal();home();syncName()};
+$('#chg').onclick=()=>{$('#nerr').textContent='';go('name');$('#pname').focus()};
+
+/* ---------- home ---------- */
+const home=()=>{const done=CATS.filter(c=>PROG[c.id]).length;
+  $('#hello').textContent='أهلاً '+PN.split(' ')[0]+' 👋';
+  $('#prog').textContent=done===CATS.length?'خلصت كل الفئات! ⚜️ فيك تعيد أي فئة لتحسّن نتيجتك':`خلصت ${done} من ${CATS.length} فئات`;
+  $('#pbar').style.width=done/CATS.length*100+'%';
+  $('#tiles').innerHTML=CATS.map(c=>{const p=PROG[c.id];return `<button class="tile ${p?'done':''}" data-c="${c.id}"><span class="ic ${c.cls}">${c.svg?c.svg:c.img?`<img src="${c.img}" alt="">`:`<span class="emo">${c.ic}</span>`}</span><b>${c.n}</b><span class="st">${p?`خلصتها · أفضل نتيجة ${p.b}%`:'ما بلّشت بعد'}</span></button>`}).join('');
+  go('home')};
+$('#tiles').onclick=e=>{const t=e.target.closest('.tile');if(t)study(t.dataset.c)};
+document.querySelectorAll('[data-home]').forEach(b=>b.onclick=home);
+let rstArm=0;
+$('#rst').onclick=async()=>{const r=$('#rst');if(!rstArm){rstArm=1;r.textContent='متأكد؟ اكبس كمان مرة';setTimeout(()=>{rstArm=0;r.textContent='إعادة ضبط تقدّمي'},4000);return}
+  rstArm=0;PROG={};saveLocal();r.textContent='إعادة ضبط تقدّمي';
+  try{if(DB&&UID)await DB.doc('scores/'+UID).delete()}catch(e){}
+  home()};
+
+/* ---------- study ---------- */
+const ldCard=(name,role,t,b,img)=>`<div class="ld big"><span class="ic2 ${!img&&t?CAT[animalOf(t).c][2]:''}">${img?`<img src="${img}" alt="${esc(name)}">`:t?pic(animalOf(t)):'<span class="emo">⚜️</span>'}</span><div><h4>${esc(name)}</h4><div class="rl" style="font-weight:700;color:var(--ink)">${esc(role)}</div>${t?`<div class="tt">${esc(t)}</div>`:''}${b?`<div>${bdg(b[0],b[1])} <span class="num">${desc(b[0],b[1])}</span></div>`:''}</div></div>`;
+$('#lds').innerHTML=LD.map(([k,name,role,t,b,f])=>ldCard(name,role,t,b,'img/c/r_'+f+'.webp')).join('');
+$('#gcs').innerHTML=GC.map(([name,role,t,b,img])=>ldCard(name,role,t,b,img)).join('');
+$('#fj').innerHTML=[...new Set(FJ.map(p=>p.u))].map(u=>{const L=FJ.filter(p=>p.u===u);return `<h3 class="unit">${u} ${bdg(...L[0].b)}</h3><div class="lds">${L.map(p=>`<div class="ld big"><span class="ic2">${face(p)}</span><div><h4>${esc(p.ar)}</h4><div class="en">${esc(p.en)}</div><div class="rl" style="font-weight:700;color:var(--ink)">${esc(p.r)}</div>${p.t?`<div class="tt">${esc(p.t)}</div>`:''}<div>${bdg(...p.b)} <span class="num">${desc(...p.b)}</span></div></div></div>`).join('')}</div>`}).join('');
+$('#law').innerHTML=LAW.map((l,i)=>`<li><b>${i+1}</b>${l}</li>`).join('');
+$('#sal').innerHTML=SAL.map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('');
+$('#tl').innerHTML=HIS.map(([y,t,h])=>`<div class="${h?'hi':''}"><b>${y}</b><span>${t}</span></div>`).join('');
+$('#badges').innerHTML=[...new Set(BAD.map(b=>b.g))].map(g=>`<h3 class="bgrp">${g}</h3><table class="bt"><tbody>${BAD.filter(b=>b.g===g).map(b=>`<tr><td>${b.r}</td><td>${bdg(b.o,b.c)}</td><td>${desc(b.o,b.c)}</td></tr>`).join('')}</tbody></table>`).join('');
+const study=id=>{cur=CATS.find(c=>c.id===id);$('#stTitle').textContent=cur.n;
+  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+cur.pane));
+  if(cur.pane==='tot')$('#tg').innerHTML=TSEC.map(([k,title,ic])=>{const L=TT.filter(x=>secOf(x.n)===k);if(k==='old')L.sort((a,b)=>(a.y||9999)-(b.y||9999));return L.length?`<h3 class="unit" style="grid-column:1/-1">${ic} ${title} <span class="num">(${L.length})</span></h3>`+L.map(x=>`<div class="fc"><div class="ph ${CAT[x.a.c][2]}">${pic(x.a,x)}</div><div class="an">${esc(x.t)}</div><div class="ds">${esc(x.a.d)}</div><div class="bk"><span class="nm">${esc(x.n)}</span></div></div>`).join(''):''}).join('');
+  go('study')};
+$('#toQuiz').onclick=()=>startQuiz();
+
+/* ---------- quiz generators ---------- */
+const opts=(right,pool,n=4)=>shuf([right,...shuf([...new Set(pool)].filter(x=>x&&x!==right)).slice(0,n-1)]);
+const allTot=TT.map(x=>x.t),allNames=TT.map(x=>x.n);
+const SCOUT_BR=new Set(['شربل شيباني','عبد الحميد المقدح']);
+const TW=x=>SCOUT_BR.has(x.n)?15:x.n==='أميرة ديراني'?5:({general:4,region:4,fawj:2,old:1})[secOf(x.n)];
+const totGen=g=>{const P=TT.flatMap(x=>Array(TW(x)).fill(x));return[
+  ()=>{const x=pick(P);return{p:pic(x.a,x),q:`من صاحب لقب «${x.t}»؟`,a:x.n,o:opts(x.n,allNames)}},
+  ()=>{const x=pick(P);return{p:pic(x.a,x),q:`شو لقب ${x.n}؟`,a:x.t,o:opts(x.t,allTot)}},
+  ()=>{const x=pick(P);return{q:`أكمل لقب ${x.n}: «${x.a.k} …»`,a:x.a.adj,o:opts(x.a.adj,TT.map(y=>y.a.adj))}}]};
+const GEN={tot:totGen(),
+ fawj:[
+  ()=>{const p=pick(FJ.filter(x=>x.t));return{p:face(p),q:`شو لقب ${p.ar}؟`,a:p.t,o:opts(p.t,allTot)}},
+  ()=>{const p=pick(FJ);return{p:face(p),q:'مين هيدا القائد؟',a:p.ar,o:opts(p.ar,FJ.map(x=>x.ar))}},
+  ()=>{const p=pick(FJ);return{p:face(p),q:`شو رتبة ${p.ar}؟`,a:p.r,o:opts(p.r,FJ.map(x=>x.r))}},
+  ()=>{const p=pick(FJ);return{q:`مين «${p.r}»؟`,a:p.ar,o:opts(p.ar,FJ.filter(x=>x.r!==p.r).map(x=>x.ar))}},
+  ()=>{const p=pick(FJ);return{p:face(p),q:`بأيّ وحدة ${p.ar}؟`,a:p.u,o:opts(p.u,FJ.map(x=>x.u))}},
+  ()=>{const p=pick(FJ),r=desc(...p.b);return{p:face(p),q:`شو شارة رتبة ${p.ar} (${p.r})؟`,a:r,o:opts(r,BAD.filter(x=>x.g==='الفوج').map(x=>desc(x.o,x.c))),sw:true}}],
+ leaders:[
+  ()=>{const l=pick(LD);return{p:`<img src="img/c/r_${l[5]}.webp" alt="">`,q:'مين هيدا القائد؟',a:l[1],o:opts(l[1],LD.map(x=>x[1]))}},
+  ()=>{const l=pick(LD);return{p:`<img src="img/c/r_${l[5]}.webp" alt="">`,q:`شو منصب ${l[1]}؟`,a:l[2],o:opts(l[2],LD.map(x=>x[2]))}},
+  ()=>{const l=pick(LD);return{q:`مين «${l[2]}»؟`,a:l[1],o:opts(l[1],LD.map(x=>x[1]))}},
+  ()=>{const l=pick(LD.filter(x=>x[3]));return{p:`<img src="img/c/r_${l[5]}.webp" alt="">`,q:`شو لقب ${l[1]}؟`,a:l[3],o:opts(l[3],LD.map(x=>x[3]).concat(allTot))}},
+  ()=>{const l=pick(LD.filter(x=>x[4])),r=desc(l[4][0],l[4][1]);return{q:`شو شارة رتبة ${l[1]} (${l[2]})؟`,a:r,o:opts(r,BAD.map(x=>desc(x.o,x.c))),sw:true}}],
+ general:[
+  ()=>{const l=pick(GC);return{p:`<img src="${l[4]}" alt="">`,q:'مين هيدا القائد؟',a:l[0],o:opts(l[0],GC.map(x=>x[0]))}},
+  ()=>{const l=pick(GC);return{p:`<img src="${l[4]}" alt="">`,q:`شو منصب ${l[0]}؟`,a:l[1],o:opts(l[1],GC.map(x=>x[1]))}},
+  ()=>{const l=pick(GC);return{q:`شو منصب ${l[0]}؟`,a:l[1],o:opts(l[1],GC.map(x=>x[1]))}},
+  ()=>{const l=pick(GC);return{q:`مين «${l[1]}»؟`,a:l[0],o:opts(l[0],GC.map(x=>x[0]))}},
+  ()=>{const l=pick(GC.filter(x=>x[2]));return{q:`شو لقب ${l[0]}؟`,a:l[2],o:opts(l[2],GC.map(x=>x[2]).concat(allTot))}},
+  ()=>{const l=pick(GC.filter(x=>x[2]));return{p:pic(animalOf(l[2])),q:`مين صاحب لقب «${l[2]}»؟`,a:l[0],o:opts(l[0],GC.map(x=>x[0]))}},
+  ()=>{const l=pick(GC),r=desc(l[3][0],l[3][1]);return{q:`شو شارة رتبة ${l[0]} (${l[1]})؟`,a:r,o:opts(r,BAD.filter(x=>x.g==='المفوضية العامة').map(x=>desc(x.o,x.c))),sw:true}}],
+ oath:[
+  ()=>{const i=Math.random()*10|0;return{q:`ما هو البند رقم ${i+1} من الشريعة؟`,a:LAW[i],o:opts(LAW[i],LAW)}},
+  ()=>{const i=Math.random()*10|0;return{q:`«${LAW[i]}» هو البند رقم…`,a:String(i+1),o:opts(String(i+1),LAW.map((_,j)=>String(j+1)))}},
+  ()=>{const O=['أقومَ بواجبي نحو الله والوطن','أساعدَ النّاس في كل حين','أطيعَ قانون الكشّاف وأحياه'],a=pick(O);return{q:'أيّ من هذه الجمل من القسم الكشفي؟',a,o:shuf([a,'أحترمَ الكبير وأحمي الصغير','أحافظَ على الطبيعة في كل حين','أكونَ مستعداً دائماً'])}},
+  ()=>({q:'متى تأسّست جمعية الكشاف اللبناني؟',a:'1935',o:shuf(['1935','1960','1920','1941'])}),
+  ()=>({q:'متى تأسّس فوج صيدا الأول؟',a:'1960',o:shuf(['1960','1935','1969','1954'])})],
+ salute:[
+  ()=>{const s=pick(SAL.slice(0,6));return{q:`ماذا يعني: ${s[0]}؟`,a:s[1],o:opts(s[1],SAL.slice(0,6).map(x=>x[1]))}},
+  ()=>({q:'لماذا يؤدي الكشاف التحية باليد اليمنى؟',a:SAL[6][1],o:shuf([SAL[6][1],'لأنها الأقرب إلى القلب','لأنها أقوى من اليسرى','لأن اللورد كان يكتب باليمنى'])}),
+  ()=>({q:'لماذا السلام الكشفي باليد اليسرى؟',a:'لأنها الأقرب إلى القلب',o:shuf(['لأنها الأقرب إلى القلب','ليُظهر السلام','لأن اليمنى للتحية فقط','تقليداً لجنود البوير'])})],
+ history:[
+  ()=>{const h=pick(HIS);return{q:`في أي سنة: ${h[1]}؟`,a:h[0],o:opts(h[0],HIS.map(x=>x[0]))}},
+  ()=>{const h=pick(HIS);return{q:`ماذا حدث سنة ${h[0]}؟`,a:h[1],o:opts(h[1],HIS.map(x=>x[1]))}},
+  ()=>({q:'ما هو اسم زوجة اللورد؟',a:'Mary Olave St. Clair Soames',o:shuf(['Mary Olave St. Clair Soames','Agnes Baden-Powell','Olive Gilwell Smyth','Mary Stephenson Brownsea'])}),
+  ()=>({q:'أين توفّي اللورد بادن باول؟',a:'كينيا',o:shuf(['كينيا','إنكلترا','سويسرا','جزيرة براونسي'])})],
+ badges:[
+  ()=>{const b=pick(BAD),r=desc(b.o,b.c);return{q:`ما هي شارة «${b.r}»؟`,a:r,o:opts(r,BAD.filter(x=>x.g===b.g).map(x=>desc(x.o,x.c))),sw:true}},
+  ()=>{const b=pick(BAD);return{h:bdg(b.o,b.c),q:`لمن هذه الشارة؟ (${desc(b.o,b.c)})`,a:b.r,o:opts(b.r,BAD.filter(x=>x.g===b.g&&desc(x.o,x.c)!==desc(b.o,b.c)).map(x=>x.r))}}]};
+const swatch=t=>{const b=BAD.find(x=>desc(x.o,x.c)===t);return b?bdg(b.o,b.c):''};
+
+/* ---------- quiz flow ---------- */
+let Q=[],i=0,score=0,wrong=[];
+const startQuiz=()=>{const F=GEN[cur.id],N=cur.pane==='tot'?15:10;
+  Q=[];const seen=new Set();let g=0;while(Q.length<N&&g++<600){const q=pick(F)();if(!q||seen.has(q.q)||q.o.length<2)continue;seen.add(q.q);Q.push(q)}
+  i=0;score=0;wrong=[];$('#qTitle').textContent='امتحان: '+cur.n;go('quiz');ask()};
+const ask=()=>{const q=Q[i];$('#qplay').innerHTML=`<div class="prog"><i style="width:${i/Q.length*100}%"></i></div><div class="qhead"><span>سؤال ${i+1} من ${Q.length}</span><span>صح: ${score}</span></div>${q.p?`<div class="qpic">${q.p}</div>`:''}${q.h?`<div class="qpic bigb">${q.h}</div>`:''}<div class="qtext">${esc(q.q)}</div><div class="opts">${q.o.map((o,j)=>`<button data-j="${j}">${q.sw?swatch(o):''}<span>${esc(o)}</span></button>`).join('')}</div><div class="fb" id="fb"></div>`};
+$('#qplay').addEventListener('click',e=>{const b=e.target.closest('.opts button');
+  if(b&&!b.disabled){const q=Q[i],o=q.o[b.dataset.j],ok=o===q.a;document.querySelectorAll('.opts button').forEach(x=>{x.disabled=true;if(q.o[x.dataset.j]===q.a)x.classList.add('ok')});if(ok)score++;else{b.classList.add('bad');wrong.push({q:q.q,y:o,a:q.a})}
+    $('#fb').innerHTML=(ok?'<span style="color:var(--ok)">صح! 👏</span>':'<span style="color:var(--red)">خطأ — الجواب الصحيح بالأخضر</span>')+`<div class="row" style="justify-content:flex-start"><button class="go" id="nx">${i+1<Q.length?'السؤال التالي':'شوف النتيجة'}</button></div>`;$('#nx').focus();return}
+  if(e.target.id==='nx'){i++;i<Q.length?ask():done()}
+  if(e.target.id==='again')startQuiz();
+  if(e.target.id==='restudy')study(cur.id);
+  if(e.target.id==='tohome')home()});
+const done=()=>{const pc=Math.round(score/Q.length*100),old=PROG[cur.id],rec=!old||pc>old.b;
+  PROG[cur.id]={b:rec?pc:old.b,l:pc,n:(old?.n||0)+1};saveLocal();
+  const msg=pc===100?'ممتاز! ⚜️':pc>=80?'رائع جداً! 🦅':pc>=50?'جيد! راجع أخطاءك 🐾':'ارجع ادرس شوي وجرّب كمان مرة 💪';
+  $('#qplay').innerHTML=`<div class="res"><div class="prog"><i style="width:100%"></i></div><p style="margin:0;font-weight:800;color:var(--ok)">✓ خلصت فئة «${cur.n}»</p><div class="score">${pc}%</div><p style="font-size:20px;font-weight:800;margin:6px 0">${score} من ${Q.length} — ${msg}</p>${rec&&old?'<p class="num">رقم قياسي جديد لهالفئة!</p>':''}<p class="num" id="savemsg"></p><div class="row"><button class="go" id="tohome">الفئة التالية</button><button class="go alt" id="again">أعد الامتحان</button><button class="go alt" id="restudy">ارجع ادرس</button></div>${wrong.length?`<div class="rev"><h3 style="font-size:22px">راجع أخطاءك</h3>${wrong.map(w=>`<div>${esc(w.q)}<br>جوابك: <b>${esc(w.y)}</b> · الصحيح: <em>${esc(w.a)}</em></div>`).join('')}</div>`:''}</div>`;
+  saveDB()};
+
+/* ---------- shared leaderboard ---------- */
+let DB=null,UID=null;
+const lbNote=t=>$('#lbnote').textContent=t;
+const IDS=new Set(CATS.map(c=>c.id)),own=p=>Object.entries(p||{}).filter(([k])=>IDS.has(k)).map(e=>e[1]);
+const sum=p=>own(p).reduce((a,x)=>a+(Number(x?.b)||0),0);
+const drawLB=rows=>{rows=rows.map(r=>({...r,d:own(r.c).length,t:sum(r.c)})).sort((a,b)=>b.d-a.d||b.t-a.t);
+  const cl=v=>v==null?'':v>=80?'ok2':v<50?'lo':'';
+  $('#sc').innerHTML=`<thead><tr><th>الاسم</th><th>خلص</th><th>المعدّل</th>${CATS.map(c=>`<th>${c.n}</th>`).join('')}<th>آخر مرة</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.name||'—')}</td><td>${r.d}/${CATS.length}</td><td class="${cl(r.d?Math.round(r.t/r.d):null)}">${r.d?Math.round(r.t/r.d)+'%':'—'}</td>${CATS.map(c=>{const x=r.c&&r.c[c.id];const b=x?Number(x.b)||0:null;return `<td class="${cl(b)}">${x?b+'%'+(x.n>1?` <span class="num">×${Number(x.n)||1}</span>`:''):'—'}</td>`}).join('')}<td class="num">${r.at?new Date(Number(r.at)).toLocaleDateString('ar-LB',{day:'numeric',month:'short'}):''}</td></tr>`).join('')}</tbody>`;
+  lbNote(rows.length?`${rows.length} كشاف قدّموا امتحانات · الأخضر 80% وفوق، الأحمر تحت 50%`:'ما حدا قدّم امتحان بعد.')};
+const tmo=setTimeout(()=>{if(!UID)lbNote('النتائج غير متاحة الآن. تأكد أنك مسجّل الدخول في Claude.')},10000);
+const saveDB=async()=>{const m=$('#savemsg');if(!DB||!UID){if(m)m.textContent='النتيجة محفوظة على جهازك.';return}
+  try{await DB.doc('scores/'+UID).set({name:PN,c:PROG,at:Date.now()});if(m)m.textContent='✓ انحفظت نتيجتك'}
+  catch(e){if(m)m.textContent='نتيجتك محفوظة على جهازك. لتوصل للقائد، اطلب منه صلاحية المشاركة بالصفحة.'}};
+const syncName=()=>{if(DB&&UID&&Object.keys(PROG).length)DB.doc('scores/'+UID).set({name:PN,c:PROG,at:Date.now()}).catch(()=>{})};
+(async()=>{try{
+  DB=await window.claude?.use?.('db');const U=await window.claude?.use?.('user');
+  if(!DB||!U){clearTimeout(tmo);lbNote('لوحة الصدارة غير متاحة. سجّل الدخول في Claude.');return}
+  UID=await U.id();
+  if(await U.isOwner()){$('#lbbox').hidden=false;DB.collection('scores').onSnapshot(sn=>{clearTimeout(tmo);drawLB(sn.docs.map(d=>({id:d.id,...d.data()})))},()=>{clearTimeout(tmo);lbNote('تعذّر تحميل النتائج.')})}else clearTimeout(tmo);
+  const d=await DB.doc('scores/'+UID).get();
+  if(d.exists){const r=d.data();const c=r.c||{};for(const k in c)if(!PROG[k]||(c[k].b>PROG[k].b))PROG[k]={...c[k]};if(!PN&&r.name){PN=r.name;$('#pname').value=PN}saveLocal();if($('#s-home').classList.contains('on'))home()}
+}catch(e){clearTimeout(tmo);lbNote('لوحة الصدارة غير متاحة.')}})();
+}
+</script>
 </body>
 </html>
