@@ -1,0 +1,61 @@
+rules_version = '2';
+// SCOUTVENTURE security rules. Publish them in Firebase console → Firestore Database → Rules.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function troopExists() { return exists(/databases/$(database)/documents/config/main); }
+    function isOwner() {
+      return signedIn() && troopExists()
+        && get(/databases/$(database)/documents/config/main).data.owner == request.auth.uid;
+    }
+    function isAdmin() {
+      return isOwner() || (signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    // Troop settings. The first leader to sign up creates this document and becomes the owner.
+    match /config/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && id == 'main' && request.resource.data.owner == request.auth.uid;
+      allow update: if isAdmin() && request.resource.data.owner == resource.data.owner;
+      allow delete: if false;
+    }
+
+    // Co-leaders. Only the troop owner can add or remove them.
+    match /admins/{uid} {
+      allow read: if signedIn();
+      allow write: if isOwner();
+      allow delete: if signedIn() && request.auth.uid == uid; // a co-leader deleting their own account
+    }
+
+    // Scout profiles, points and badges. A scout may only write their own profile,
+    // and cannot give themselves the leader role. Leaders can write any profile.
+    match /players/{pid} {
+      allow read: if signedIn();
+      allow create, update: if isAdmin() || (signedIn() && request.auth.uid == pid
+        && request.resource.data.get('role', 'scout') in ['scout', 'pl']);
+      allow delete: if isAdmin() || (signedIn() && request.auth.uid == pid);
+    }
+
+    // Patrols: any signed-in scout can create one or join one (PINs are stored as hashes).
+    match /patrols/{id} {
+      allow read: if signedIn();
+      allow create, update: if signedIn();
+      allow delete: if isAdmin();
+    }
+
+    // Leader-only content.
+    match /quizzes/{id}   { allow read: if signedIn(); allow write: if isAdmin(); }
+    match /badgesdef/{id} { allow read: if signedIn(); allow write: if isAdmin(); }
+    match /seasons/{id}   { allow read: if signedIn(); allow write: if isAdmin(); }
+    match /comp/{id}      { allow read: if signedIn(); allow write: if isAdmin(); }
+
+    // The live competition answer key is hidden from scouts.
+    match /compkey/{id}   { allow read, write: if isAdmin(); }
+
+    // Live competition answers: each scout writes only their own.
+    match /answers/{pid} {
+      allow read: if signedIn();
+      allow write: if signedIn() && (request.auth.uid == pid || isAdmin());
+    }
+  }
+}
