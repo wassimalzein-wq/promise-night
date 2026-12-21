@@ -486,8 +486,46 @@ const swatch=t=>{const b=BAD.find(x=>desc(x.o,x.c)===t);return b?bdg(b.o,b.c):''
 
 /* ---------- quiz flow ---------- */
 let Q=[],i=0,score=0,wrong=[];
-const startQuiz=()=>{const F=GEN[cur.id],N=cur.pane==='tot'?15:10;
-  Q=[];const seen=new Set();let g=0;while(Q.length<N&&g++<600){const q=pick(F)();if(!q||seen.has(q.q)||q.o.length<2)continue;seen.add(q.q);Q.push(q)}
+/* one question for every item in the category, so the quiz covers all of it */
+const any=(...f)=>{const g=f.filter(Boolean);return pick(g)()};
+const TOT_FOCUS=new Set(['بوليت الأشقر','شربل شيباني','عبد الحميد المقدح','الياس غرّه']);
+const totPeople=()=>TT.filter(x=>RG.has(x.n)||TOT_FOCUS.has(x.n));
+const BUILD={
+ fawj:()=>FJ.flatMap(p=>{const r=desc(...p.b),qs=[any(
+   ()=>({p:face(p),q:'مين هيدا القائد؟',a:p.ar,o:opts(p.ar,FJ.map(x=>x.ar))}),
+   ()=>({p:face(p),q:`شو رتبة ${p.ar}؟`,a:p.r,o:opts(p.r,FJ.map(x=>x.r))}),
+   ()=>({p:face(p),q:`بأيّ وحدة ${p.ar}؟`,a:p.u,o:opts(p.u,FJ.map(x=>x.u))}),
+   ()=>({p:face(p),q:`شو شارة رتبة ${p.ar} (${p.r})؟`,a:r,o:opts(r,BAD.filter(x=>x.g==='الفوج').map(x=>desc(x.o,x.c))),sw:true}))];
+   if(p.t)qs.push({p:face(p),q:`شو لقب ${p.ar}؟`,a:p.t,o:opts(p.t,allTot)});return qs}),
+ leaders:()=>LD.map(l=>{const img=`<img src="img/c/r_${l[5]}.webp" alt="">`;return any(
+   ()=>({p:img,q:'مين هيدا القائد؟',a:l[1],o:opts(l[1],LD.map(x=>x[1]))}),
+   ()=>({p:img,q:`شو منصب ${l[1]}؟`,a:l[2],o:opts(l[2],LD.map(x=>x[2]))}),
+   ()=>({q:`مين «${l[2]}»؟`,a:l[1],o:opts(l[1],LD.map(x=>x[1]))}),
+   l[3]&&(()=>({p:img,q:`شو لقب ${l[1]}؟`,a:l[3],o:opts(l[3],LD.map(x=>x[3]).concat(allTot))})),
+   l[4]&&(()=>{const r=desc(l[4][0],l[4][1]);return{q:`شو شارة رتبة ${l[1]} (${l[2]})؟`,a:r,o:opts(r,BAD.map(x=>desc(x.o,x.c))),sw:true}}))}),
+ general:()=>GC.map(l=>{const img=`<img src="${l[4]}" alt="">`;return any(
+   ()=>({p:img,q:'مين هيدا القائد؟',a:l[0],o:opts(l[0],GC.map(x=>x[0]))}),
+   ()=>({p:img,q:`شو منصب ${l[0]}؟`,a:l[1],o:opts(l[1],GC.map(x=>x[1]))}),
+   ()=>({q:`مين «${l[1]}»؟`,a:l[0],o:opts(l[0],GC.map(x=>x[0]))}),
+   l[2]&&(()=>({p:img,q:`شو لقب ${l[0]}؟`,a:l[2],o:opts(l[2],GC.map(x=>x[2]).concat(allTot))})),
+   ()=>{const r=desc(l[3][0],l[3][1]);return{q:`شو شارة رتبة ${l[0]} (${l[1]})؟`,a:r,o:opts(r,BAD.filter(x=>x.g!=='الفوج').map(x=>desc(x.o,x.c))),sw:true}})}),
+ tot:()=>{const P=totPeople();return P.map(x=>any(
+   ()=>({p:pic(x.a,x),q:`شو لقب ${x.n}؟`,a:x.t,o:opts(x.t,P.map(y=>y.t).concat(allTot))}),
+   ()=>({p:pic(x.a,x),q:`مين صاحب لقب «${x.t}»؟`,a:x.n,o:opts(x.n,P.map(y=>y.n))}),
+   ()=>({q:`أكمل لقب ${x.n}: «${x.a.k} …»`,a:x.a.adj,o:opts(x.a.adj,TT.map(y=>y.a.adj))})))},
+ oath:()=>{const O=['أقومَ بواجبي نحو الله والوطن','أساعدَ النّاس في كل حين','أطيعَ قانون الكشّاف وأحياه'],F=['أحترمَ الكبير وأحمي الصغير','أحافظَ على الطبيعة في كل حين','أكونَ مستعداً دائماً','أخدمَ فوجي بإخلاص'];
+   return LAW.map((l,i)=>any(()=>({q:`ما هو البند رقم ${i+1} من الشريعة؟`,a:l,o:opts(l,LAW)}),()=>({q:`«${l}» هو البند رقم…`,a:String(i+1),o:opts(String(i+1),LAW.map((_,j)=>String(j+1)))})))
+   .concat(O.map((a,i)=>({q:`القسم: «أعاهدُ بشرفي أن …» — شو الجملة رقم ${i+1}؟`,a,o:shuf([a,...O.filter(x=>x!==a).slice(0,1),...shuf(F).slice(0,2)])})))
+   .concat([{q:'متى تأسّست جمعية الكشاف اللبناني؟',a:'1935',o:shuf(['1935','1960','1920','1941'])},{q:'متى تأسّس فوج صيدا الأول؟',a:'1960',o:shuf(['1960','1935','1969','1954'])}])},
+ salute:()=>SAL.slice(0,6).map(s=>({q:`ماذا يعني: ${s[0]}؟`,a:s[1],o:opts(s[1],SAL.slice(0,6).map(x=>x[1]))}))
+   .concat([{q:'لماذا يؤدي الكشاف التحية باليد اليمنى؟',a:SAL[6][1],o:shuf([SAL[6][1],'لأنها الأقرب إلى القلب','لأنها أقوى من اليسرى','لأن اللورد كان يكتب باليمنى'])},{q:'لماذا السلام الكشفي باليد اليسرى؟',a:'لأنها الأقرب إلى القلب',o:shuf(['لأنها الأقرب إلى القلب','ليُظهر السلام','لأن اليمنى للتحية فقط','تقليداً لجنود البوير'])}]),
+ history:()=>HIS.map(h=>any(()=>({q:`في أي سنة: ${h[1]}؟`,a:h[0],o:opts(h[0],HIS.map(x=>x[0]))}),()=>({q:`ماذا حدث سنة ${h[0]}؟`,a:h[1],o:opts(h[1],HIS.map(x=>x[1]))})))
+   .concat([{q:'ما هو اسم زوجة اللورد؟',a:'Mary Olave St. Clair Soames',o:shuf(['Mary Olave St. Clair Soames','Agnes Baden-Powell','Olive Gilwell Smyth','Mary Stephenson Brownsea'])},{q:'ما هو اسم اللورد الكامل؟',a:'Robert Stephenson Smyth Baden-Powell',o:shuf(['Robert Stephenson Smyth Baden-Powell','Robert Gilwell Baden-Powell','Richard Stephenson Powell','Robert Brownsea Smyth'])}]),
+ badges:()=>BAD.map(b=>{const r=desc(b.o,b.c);return any(
+   ()=>({q:`ما هي شارة «${b.r}»؟`,a:r,o:opts(r,BAD.filter(x=>x.g===b.g).map(x=>desc(x.o,x.c))),sw:true}),
+   ()=>({h:bdg(b.o,b.c),q:`لمن هذه الشارة؟ (${r})`,a:b.r,o:opts(b.r,BAD.filter(x=>x.g===b.g&&desc(x.o,x.c)!==r).map(x=>x.r))}))})
+};
+const startQuiz=()=>{Q=shuf(BUILD[cur.id]().filter(q=>q&&q.o.length>=2));
   i=0;score=0;wrong=[];$('#qTitle').textContent='امتحان: '+cur.n;go('quiz');ask()};
 const ask=()=>{const q=Q[i];$('#qplay').innerHTML=`<div class="prog"><i style="width:${i/Q.length*100}%"></i></div><div class="qhead"><span>سؤال ${i+1} من ${Q.length}</span><span>صح: ${score}</span></div>${q.p?`<div class="qpic">${q.p}</div>`:''}${q.h?`<div class="qpic bigb">${q.h}</div>`:''}<div class="qtext">${esc(q.q)}</div><div class="opts">${q.o.map((o,j)=>`<button data-j="${j}">${q.sw?swatch(o):''}<span>${esc(o)}</span></button>`).join('')}</div><div class="fb" id="fb"></div>`};
 $('#qplay').addEventListener('click',e=>{const b=e.target.closest('.opts button');
