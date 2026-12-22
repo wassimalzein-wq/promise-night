@@ -619,7 +619,6 @@ const BUILD={
    ()=>({p:img,q:WHO(l[1]),a:L(l[1]),o:opts(L(l[1]),LD.map(x=>L(x[1])))}),
    ()=>({p:img,q:`شو منصب ${L(l[1])}؟`,a:l[2],o:opts(l[2],LD.map(x=>x[2]))}),
    ()=>({q:`مين «${l[2]}»؟`,a:L(l[1]),o:opts(L(l[1]),LD.map(x=>L(x[1])))}),
-   l[3]&&(()=>({p:img,q:`شو لقب ${L(l[1])}؟`,a:l[3],o:opts(l[3],LD.map(x=>x[3]).concat(allTot))})),
    l[4]&&(()=>{const r=desc(l[4][0],l[4][1]);return{q:`شو شارة رتبة ${L(l[1])} (${l[2]})؟`,a:r,o:opts(r,BAD.map(x=>desc(x.o,x.c))),sw:true}}))}),
  general:()=>GC.map(l=>{const img=`<img src="${l[4]}" alt="">`;return any(
    ()=>({p:img,q:WHO(l[0]),a:L(l[0]),o:opts(L(l[0]),GC.map(x=>L(x[0])))}),
