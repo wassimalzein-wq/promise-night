@@ -98,7 +98,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
     <div class="lb" id="lbbox" hidden>
       <h3 style="font-size:24px">🔒 نتائج الكشافة <span class="num">(إلك بس، ما حدا غيرك بيشوفها)</span></h3>
       <p class="num" id="lbnote">جارٍ التحميل…</p>
-      <div class="scroll"><table class="sc" id="sc"></table></div>
+      <p class="num" style="margin:4px 0 0">اكبس على اسم أي كشاف لتشوف تقرير مفصّل: بأي فئة وبأي سؤال غلط.</p><div class="scroll"><table class="sc" id="sc"></table></div>
+      <div id="rep"></div>
     </div>
   </div>
 </section>
@@ -248,6 +249,19 @@ img.fl{height:1.15em;width:auto;vertical-align:-0.2em;display:inline-block}
 </section>
 
 <style id="theme">
+.nmb{background:none;border:0;padding:0;font:inherit;font-weight:800;color:var(--green2);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:32px}
+.sc tr.clk{cursor:pointer}.sc tr.clk:hover td{background:color-mix(in srgb,var(--gold) 10%,transparent)}
+.rep{margin-top:16px;border-top:2px solid var(--line);padding-top:14px}
+.rep-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}.rep-h h3{font-size:22px}
+.rc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.rc.none{display:flex;justify-content:space-between;gap:8px;align-items:center;opacity:.75}
+.rc.ok{border-color:#bfe5cd}
+.rc-h{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
+.rc .chips{display:flex;gap:6px;flex-wrap:wrap}.rc .chip{font-size:12px;padding:4px 9px}
+.allok{color:#1a9a50;font-weight:800;margin:8px 0 0}
+.wl{margin:4px 0 0;padding-inline-start:20px}.lb .wl li,.wl li{display:list-item;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14.5px}
+.wq{font-weight:700;margin-bottom:2px}.wy{color:var(--red)}.wa{color:#1a9a50}
+
 /* ===== professional theme ===== */
 :root{--bg:light-dark(#f4f6f5,#0b1a12);--card:light-dark(#ffffff,#11261a);--ink:light-dark(#0f1f17,#eaf2ec);--mut:light-dark(#5c6f63,#9db3a4);--line:light-dark(#e2e8e4,#21392a);--soft:light-dark(#eef3f0,#16301f);--green:#0e4a2f;--green2:#17734a;--gold:#e9a900;--red:#d42a2a;--sh:0 1px 2px rgb(15 31 23/.06),0 6px 20px rgb(15 31 23/.07)}
 body{background:var(--bg);letter-spacing:0}
@@ -479,7 +493,7 @@ const WHO=nm=>FEM.has(nm)?'مين هيدي القائدة؟':'مين هيدا ا
  {id:'oath',n:'البنود والقسم',ic:'',cls:'c-x',pane:'oath',svg:'<img class="fll" src="img/fleur.webp" alt="">'},
  {id:'salute',n:'التحية الكشفية',ic:'',cls:'c-x',pane:'salute',svg:'<img class="boy" src="img/salute_boy.webp" alt="">'},
  {id:'history',n:'تاريخ اللورد',ic:'📜',cls:'c-x',pane:'history',img:'img/bp.webp'},
- {id:'badges',n:'الشارات',ic:'',cls:'c-x',pane:'badges',svg:`<span class="bstack">${bdg('w','asf')}${bdg('bl','gn')}${bdg('or','br')}</span>`}];
+ {id:'badges',n:'الرتب الكشفية',ic:'',cls:'c-x',pane:'badges',svg:`<span class="bstack">${bdg('w','asf')}${bdg('bl','gn')}${bdg('or','br')}</span>`}];
 const CATS=[...CATS0.filter(c=>c.id==='fawj'),...CATS0.filter(c=>c.id!=='fawj')];
 
 /* ---------- state ---------- */
@@ -630,7 +644,7 @@ $('#qplay').addEventListener('click',e=>{const b=e.target.closest('.opts button'
   if(e.target.id==='restudy')study(cur.id);
   if(e.target.id==='tohome')home()});
 const done=()=>{const pc=Math.round(score/Q.length*100),old=PROG[cur.id],rec=!old||pc>old.b;
-  PROG[cur.id]={b:rec?pc:old.b,l:pc,n:(old?.n||0)+1};saveLocal();
+  PROG[cur.id]={b:rec?pc:old.b,l:pc,n:(old?.n||0)+1,q:Q.length,t:Date.now(),w:wrong.slice(0,80).map(x=>({q:String(x.q).slice(0,300),y:String(x.y).slice(0,300),a:String(x.a).slice(0,300)}))};saveLocal();
   const msg=pc===100?'ممتاز! <img src=\"img/fleur.webp\" alt=\"\" class=\"fl\">':pc>=80?'رائع جداً! 🦅':pc>=50?'جيد! راجع أخطاءك 🐾':'ارجع ادرس شوي وجرّب كمان مرة 💪';
   $('#qplay').innerHTML=`<div class="res"><div class="prog"><i style="width:100%"></i></div><p style="margin:0;font-weight:800;color:${pc===100?'var(--ok)':'var(--mut)'}">${pc===100?`✓ أتقنت فئة «${cur.n}»`:`قدّمت امتحان «${cur.n}»`}</p><div class="res-ring">${RING(pc,100,pc+"%",score+" من "+Q.length,pc===100?"#1a9a50":pc>=50?"var(--gold)":"var(--red)")}</div><p style="font-size:20px;font-weight:800;margin:6px 0">${score} من ${Q.length} — ${msg}</p>${rec&&old?'<p class="num">رقم قياسي جديد لهالفئة!</p>':''}<p class="num" id="savemsg"></p>${pc<100?`<div class="redo"><b>لازم توصل لـ 100% ⚡</b>ننصحك ترجع تدرس الفئة وتعيد الامتحان لحتى تجاوب على كل الأسئلة صح.</div><div class="row"><button class="go" id="restudy">ارجع ادرس</button><button class="go" id="again">أعد الامتحان</button><button class="go alt" id="tohome">الرئيسية</button></div>`:`<div class="row"><button class="go" id="tohome">الفئة التالية</button><button class="go alt" id="again">أعد الامتحان</button><button class="go alt" id="restudy">ارجع ادرس</button></div>`}${wrong.length?`<div class="rev"><h3 style="font-size:22px">راجع أخطاءك</h3>${wrong.map(w=>`<div>${esc(w.q)}<br>جوابك: <b>${esc(w.y)}</b> · الصحيح: <em>${esc(w.a)}</em></div>`).join('')}</div>`:''}</div>`;
   saveDB()};
@@ -648,9 +662,10 @@ const webBoss=()=>{const on=WEB&&isBoss();$('#lbbox').hidden=!on;clearInterval(w
 const lbNote=t=>$('#lbnote').textContent=t;
 const IDS=new Set(CATS.map(c=>c.id)),own=p=>Object.entries(p||{}).filter(([k])=>IDS.has(k)).map(e=>e[1]);
 const sum=p=>own(p).reduce((a,x)=>a+(Number(x?.b)||0),0);
-const drawLB=rows=>{rows=rows.map(r=>({...r,d:own(r.c).length,t:sum(r.c)})).sort((a,b)=>b.d-a.d||b.t-a.t);
+let LBROWS=[];
+const drawLB=rows=>{rows=rows.map(r=>({...r,d:own(r.c).length,t:sum(r.c)})).sort((a,b)=>b.d-a.d||b.t-a.t);LBROWS=rows;
   const cl=v=>v==null?'':v>=80?'ok2':v<50?'lo':'';
-  $('#sc').innerHTML=`<thead><tr><th>الاسم</th><th>خلص</th><th>المعدّل</th>${CATS.map(c=>`<th>${c.n}</th>`).join('')}<th>آخر مرة</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.name||'—')}</td><td>${r.d}/${CATS.length}</td><td class="${cl(r.d?Math.round(r.t/r.d):null)}">${r.d?Math.round(r.t/r.d)+'%':'—'}</td>${CATS.map(c=>{const x=r.c&&r.c[c.id];const b=x?Number(x.b)||0:null;return `<td class="${cl(b)}">${x?b+'%'+(x.n>1?` <span class="num">×${Number(x.n)||1}</span>`:''):'—'}</td>`}).join('')}<td class="num">${r.at?new Date(Number(r.at)).toLocaleDateString('ar-LB',{day:'numeric',month:'short'}):''}</td></tr>`).join('')}</tbody>`;
+  $('#sc').innerHTML=`<thead><tr><th>الاسم</th><th>خلص</th><th>المعدّل</th>${CATS.map(c=>`<th>${c.n}</th>`).join('')}<th>آخر مرة</th></tr></thead><tbody>${rows.map((r,ri)=>`<tr class="clk" data-i="${ri}"><td><button class="nmb" data-i="${ri}">${esc(r.name||'—')}</button></td><td>${r.d}/${CATS.length}</td><td class="${cl(r.d?Math.round(r.t/r.d):null)}">${r.d?Math.round(r.t/r.d)+'%':'—'}</td>${CATS.map(c=>{const x=r.c&&r.c[c.id];const b=x?Number(x.b)||0:null;return `<td class="${cl(b)}">${x?b+'%'+(x.n>1?` <span class="num">×${Number(x.n)||1}</span>`:''):'—'}</td>`}).join('')}<td class="num">${r.at?new Date(Number(r.at)).toLocaleDateString('ar-LB',{day:'numeric',month:'short'}):''}</td></tr>`).join('')}</tbody>`;
   lbNote(rows.length?`${rows.length} كشاف قدّموا امتحانات · الأخضر 80% وفوق، الأحمر تحت 50%`:'ما حدا قدّم امتحان بعد.')};
 const tmo=setTimeout(()=>{if(!UID)lbNote('النتائج غير متاحة الآن. تأكد أنك مسجّل الدخول في Claude.')},10000);
 const saveDB=async()=>{const m=$('#savemsg');if(WEB){try{const r=await webSave();if(m)m.textContent=r.ok?'✓ انحفظت نتيجتك':'النتيجة محفوظة على جهازك.'}catch(e){if(m)m.textContent='النتيجة محفوظة على جهازك.'}return}if(!DB||!UID){if(m)m.textContent='النتيجة محفوظة على جهازك.';return}
@@ -665,6 +680,15 @@ const syncName=()=>{if(WEB){if(Object.keys(PROG).length)webSave().catch(()=>{});
   const d=await DB.doc('scores/'+UID).get();
   if(d.exists){const r=d.data();const c=r.c||{};for(const k in c)if(!PROG[k]||(c[k].b>PROG[k].b))PROG[k]={...c[k]};if(!PN&&r.name){PN=r.name;$('#pname').value=PN}saveLocal();if($('#s-home').classList.contains('on'))home()}
 }catch(e){clearTimeout(tmo);lbNote('لوحة الصدارة غير متاحة.')}})();
+const fmtD=t=>t?new Date(Number(t)).toLocaleString('ar-LB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+const report=r=>{const own2=CATS.filter(c=>r.c&&r.c[c.id]);
+  $('#rep').innerHTML=`<div class="rep"><div class="rep-h"><div><h3>${esc(r.name||'—')}</h3><span class="num">${own2.length} من ${CATS.length} فئات · آخر نشاط ${fmtD(r.at)}</span></div><button class="back" id="repx">✕ سكّر</button></div>${CATS.map(c=>{const x=r.c&&r.c[c.id];
+    if(!x)return `<div class="rc none"><b>${c.n}</b><span class="num">ما قدّم امتحان هالفئة بعد</span></div>`;
+    const w=Array.isArray(x.w)?x.w:null,l=Number(x.l)||0,b=Number(x.b)||0;
+    return `<div class="rc ${l===100?'ok':''}"><div class="rc-h"><b>${c.n}</b><span class="chips"><span class="chip">آخر نتيجة ${l}%</span><span class="chip">أفضل ${b}%</span><span class="chip">${Number(x.n)||1} محاولة</span></span></div>${x.t?`<span class="num">آخر محاولة: ${fmtD(x.t)}</span>`:''}${
+      l===100?'<p class="allok">✓ آخر محاولة كل الأسئلة صح</p>':w?`<p class="num" style="margin:8px 0 4px">غلط بـ ${w.length} ${x.q?'من '+Number(x.q):''} أسئلة بآخر محاولة:</p><ol class="wl">${w.map(e=>`<li><div class="wq">${esc(e.q)}</div><div>جوابه: <b class="wy">${esc(e.y)}</b></div><div>الصحيح: <b class="wa">${esc(e.a)}</b></div></li>`).join('')}</ol>`:'<p class="num">ما في تفاصيل لهالمحاولة لأنها صارت قبل ما نزيد التقرير.</p>'}</div>`}).join('')}</div>`;
+  $('#repx').onclick=()=>{$('#rep').innerHTML=''};$('#rep').scrollIntoView({behavior:'smooth',block:'start'})};
+$('#sc').addEventListener('click',e=>{const t=e.target.closest('[data-i]');if(t&&LBROWS[t.dataset.i])report(LBROWS[t.dataset.i])});
 }
 </script>
 </body>

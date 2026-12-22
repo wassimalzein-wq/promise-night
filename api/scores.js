@@ -24,14 +24,17 @@ async function redis(command) {
 
 const validId = (id) => /^[a-f0-9]{16,40}$/i.test(id);
 
-// keep only known shape: {categoryId: {b: best%, l: last%, n: tries}}
+// keep only known shape: {categoryId: {b: best%, l: last%, n: tries, q: questions, t: time, w: [{q, y, a}] wrong answers of the last try}}
 function cleanProgress(c) {
   const out = {};
   if (!c || typeof c !== 'object') return out;
   for (const [k, v] of Object.entries(c).slice(0, 20)) {
     if (!/^[a-z]{1,12}$/.test(k) || !v || typeof v !== 'object') continue;
     const num = (x, max) => Math.max(0, Math.min(max, Math.round(Number(x) || 0)));
-    out[k] = { b: num(v.b, 100), l: num(v.l, 100), n: num(v.n, 9999) };
+    const s = (x) => String(x == null ? '' : x).slice(0, 300);
+    const w = Array.isArray(v.w) ? v.w.slice(0, 80).map((e) => ({ q: s(e && e.q), y: s(e && e.y), a: s(e && e.a) })) : undefined;
+    out[k] = { b: num(v.b, 100), l: num(v.l, 100), n: num(v.n, 9999), q: num(v.q, 999), t: num(v.t, 9e15) };
+    if (w) out[k].w = w;
   }
   return out;
 }
