@@ -614,7 +614,7 @@ const BUILD={
    ()=>({p:face(p),q:`شو رتبة ${L(p.ar)}؟`,a:p.r,o:opts(p.r,FJ.map(x=>x.r))}),
    ()=>({p:face(p),q:`بأيّ وحدة ${L(p.ar)}؟`,a:p.u,o:opts(p.u,FJ.map(x=>x.u))}),
    ()=>({p:face(p),q:`شو شارة رتبة ${L(p.ar)} (${p.r})؟`,a:r,o:opts(r,BAD.filter(x=>x.g==='الفوج').map(x=>desc(x.o,x.c))),sw:true}))];
-   if(p.t)qs.push({p:face(p),q:`شو لقب ${L(p.ar)}؟`,a:p.t,o:opts(p.t,allTot)});return qs}),
+   return qs}),
  leaders:()=>LD.map(l=>{const img=`<img src="img/c/r_${l[5]}.webp" alt="">`;return any(
    ()=>({p:img,q:WHO(l[1]),a:L(l[1]),o:opts(L(l[1]),LD.map(x=>L(x[1])))}),
    ()=>({p:img,q:`شو منصب ${L(l[1])}؟`,a:l[2],o:opts(l[2],LD.map(x=>x[2]))}),
