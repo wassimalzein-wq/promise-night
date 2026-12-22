@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>كشافة صيدا الأول — تعلّم واختبر</title>
-<meta name="claude:search" content="تطبيق تعلّم كشفي بسيط: يكتب الكشاف اسمه، ثم يختار فئة من شبكة أيقونات (ألقاب حسب الحيوانات، القسم والشريعة، التحية، تاريخ اللورد، الشارات)، يدرسها ثم يقدّم اختباراً عنها. تُعلَّم الفئة كمنتهية مع النتيجة، والقائد بيشوف نتائج الكل.">
+<meta name="claude:search" content="تطبيق تعلّم كشفي بسيط: يكتب الكشاف اسمه، ثم يختار فئة من شبكة أيقونات (ألقاب حسب الحيوانات، البنود والقسم، التحية، تاريخ اللورد، الشارات)، يدرسها ثم يقدّم اختباراً عنها. تُعلَّم الفئة كمنتهية مع النتيجة، والقائد بيشوف نتائج الكل.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Noto+Color+Emoji&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1f15);--ink:light-dark(#10241a,#eef5ef);--soft:light-dark(#f1f6f2,#14301f);--line:light-dark(#d8e4da,#25432f);--mut:light-dark(#4d6455,#a9c0ae);--green:#13633a;--gold:#f2b705;--red:#d7262b;--card:light-dark(#ffffff,#123020);--ok:#1a9a50}
@@ -124,6 +124,8 @@ img.fl{height:1.15em;width:auto;vertical-align:-0.2em;display:inline-block}
 .tile .ic:has(img.fll){background:#fff1c7}
 .tile .ic img.hand{width:auto;height:70px;object-fit:contain;margin-top:10px}
 .tile .ic:has(img.hand){background:#fff1c7}
+.tile .ic img.boy{width:100%;height:100%;object-fit:contain;object-position:bottom}
+.tile .ic:has(img.boy){background:#fff1c7}
 .ic2 img,.fc .ph img,.tile .ic img{object-position:top}
 .ic2:has(img),.tile .ic:has(img),.fc .ph:has(img){background:radial-gradient(circle at 50% 40%,#2e8a57,#13633a)}
 .qpic img{background:radial-gradient(circle at 50% 40%,#2e8a57,#13633a)}
@@ -188,11 +190,11 @@ img.fl{height:1.15em;width:auto;vertical-align:-0.2em;display:inline-block}
       <div class="lds" id="gcs"></div>
     </div>
     <div class="pane" id="p-oath">
+      <div class="panel"><h2>البنود</h2><ol class="law" id="law"></ol></div>
       <div class="panel"><h2>القسم</h2>
         <p style="font-size:19px;margin:14px 0 4px">أعاهدُ واعدةً/واعداً بشرفي أن:</p>
         <ol class="oath"><li>أقومَ بواجبي نحو الله والوطن</li><li>أساعدَ النّاس في كل حين</li><li>أطيعَ قانون الكشّاف وأحياه</li></ol>
         <p class="num">جمعية الكشاف اللبناني تأسست سنة <b>1935</b>، وفوج صيدا الأول سنة <b>1960</b>.</p></div>
-      <div class="panel"><h2>الشريعة</h2><ol class="law" id="law"></ol></div>
     </div>
     <div class="pane" id="p-salute">
       <p class="lead">ثلاثة أصابع مرفوعة، والإبهام يضغط على الخنصر.</p>
@@ -388,8 +390,8 @@ const WHO=nm=>FEM.has(nm)?'مين هيدي القائدة؟':'مين هيدا ا
  {id:'fawj',n:'قيادة فوج صيدا الأول',ic:'',cls:'c-x',pane:'fawj',svg:S1_ICON},
  {id:'leaders',n:'مفوضية المنطقة',ic:'👥',cls:'c-s',pane:'leaders',svg:CASTLE_SVG},
  {id:'general',n:'المفوضية العامة',ic:'🏛️',cls:'c-x',pane:'general',svg:ASF_ICON},
- {id:'oath',n:'القسم والشريعة',ic:'',cls:'c-x',pane:'oath',svg:'<img class="fll" src="img/fleur.webp" alt="">'},
- {id:'salute',n:'التحية الكشفية',ic:'🖐️',cls:'c-x',pane:'salute',svg:'<img class="hand" src="img/salute_hand.png" alt="">'},
+ {id:'oath',n:'البنود والقسم',ic:'',cls:'c-x',pane:'oath',svg:'<img class="fll" src="img/fleur.webp" alt="">'},
+ {id:'salute',n:'التحية الكشفية',ic:'',cls:'c-x',pane:'salute',svg:'<img class="boy" src="img/salute_boy.webp" alt="">'},
  {id:'history',n:'تاريخ اللورد',ic:'📜',cls:'c-x',pane:'history',img:'img/bp.webp'},
  {id:'badges',n:'الشارات',ic:'🎖️',cls:'c-x',pane:'badges'}];
 const CATS=[...CATS0.filter(c=>c.id==='fawj'),...CATS0.filter(c=>c.id!=='fawj')];
@@ -467,7 +469,7 @@ const GEN={tot:totGen(),
   ()=>{const l=pick(GC.filter(x=>x[2]));return{p:pic(animalOf(l[2])),q:`مين صاحب لقب «${l[2]}»؟`,a:l[0],o:opts(l[0],GC.map(x=>x[0]))}},
   ()=>{const l=pick(GC),r=desc(l[3][0],l[3][1]);return{q:`شو شارة رتبة ${l[0]} (${l[1]})؟`,a:r,o:opts(r,BAD.filter(x=>x.g==='المفوضية العامة').map(x=>desc(x.o,x.c))),sw:true}}],
  oath:[
-  ()=>{const i=Math.random()*10|0;return{q:`ما هو البند رقم ${i+1} من الشريعة؟`,a:LAW[i],o:opts(LAW[i],LAW)}},
+  ()=>{const i=Math.random()*10|0;return{q:`ما هو البند رقم ${i+1} من البنود؟`,a:LAW[i],o:opts(LAW[i],LAW)}},
   ()=>{const i=Math.random()*10|0;return{q:`«${LAW[i]}» هو البند رقم…`,a:String(i+1),o:opts(String(i+1),LAW.map((_,j)=>String(j+1)))}},
   ()=>{const O=['أقومَ بواجبي نحو الله والوطن','أساعدَ النّاس في كل حين','أطيعَ قانون الكشّاف وأحياه'],a=pick(O);return{q:'أيّ من هذه الجمل من القسم الكشفي؟',a,o:shuf([a,'أحترمَ الكبير وأحمي الصغير','أحافظَ على الطبيعة في كل حين','أكونَ مستعداً دائماً'])}},
   ()=>({q:'متى تأسّست جمعية الكشاف اللبناني؟',a:'1935',o:shuf(['1935','1960','1920','1941'])}),
@@ -516,7 +518,7 @@ const BUILD={
    ()=>({p:pic(x.a,x),q:`مين صاحب لقب «${x.t}»؟`,a:L(x.n),o:opts(L(x.n),P.map(y=>L(y.n)))}),
    ()=>({q:`أكمل لقب ${L(x.n)}: «${x.a.k} …»`,a:x.a.adj,o:opts(x.a.adj,TT.map(y=>y.a.adj))})))},
  oath:()=>{const O=['أقومَ بواجبي نحو الله والوطن','أساعدَ النّاس في كل حين','أطيعَ قانون الكشّاف وأحياه'],F=['أحترمَ الكبير وأحمي الصغير','أحافظَ على الطبيعة في كل حين','أكونَ مستعداً دائماً','أخدمَ فوجي بإخلاص'];
-   return LAW.map((l,i)=>any(()=>({q:`ما هو البند رقم ${i+1} من الشريعة؟`,a:l,o:opts(l,LAW)}),()=>({q:`«${l}» هو البند رقم…`,a:String(i+1),o:opts(String(i+1),LAW.map((_,j)=>String(j+1)))})))
+   return LAW.map((l,i)=>any(()=>({q:`ما هو البند رقم ${i+1} من البنود؟`,a:l,o:opts(l,LAW)}),()=>({q:`«${l}» هو البند رقم…`,a:String(i+1),o:opts(String(i+1),LAW.map((_,j)=>String(j+1)))})))
    .concat(O.map((a,i)=>({q:`القسم: «أعاهدُ بشرفي أن …» — شو الجملة رقم ${i+1}؟`,a,o:shuf([a,...O.filter(x=>x!==a).slice(0,1),...shuf(F).slice(0,2)])})))
    .concat([{q:'متى تأسّست جمعية الكشاف اللبناني؟',a:'1935',o:shuf(['1935','1960','1920','1941'])},{q:'متى تأسّس فوج صيدا الأول؟',a:'1960',o:shuf(['1960','1935','1969','1954'])}])},
  salute:()=>SAL.slice(0,6).map(s=>({q:`ماذا يعني: ${s[0]}؟`,a:s[1],o:opts(s[1],SAL.slice(0,6).map(x=>x[1]))}))
