@@ -494,7 +494,8 @@ const WHO=nm=>FEM.has(nm)?'مين هيدي القائدة؟':'مين هيدا ا
  {id:'salute',n:'التحية الكشفية',ic:'',cls:'c-x',pane:'salute',svg:'<img class="boy" src="img/salute_boy.webp" alt="">'},
  {id:'history',n:'تاريخ اللورد',ic:'📜',cls:'c-x',pane:'history',img:'img/bp.webp'},
  {id:'badges',n:'الرتب الكشفية',ic:'',cls:'c-x',pane:'badges',svg:`<span class="bstack">${bdg('w','asf')}${bdg('bl','gn')}${bdg('or','br')}</span>`}];
-const CATS=[...CATS0.filter(c=>c.id==='fawj'),...CATS0.filter(c=>c.id!=='fawj')];
+const ORDER=['oath','badges','history','salute','fawj','leaders','general','tot'];
+const CATS=ORDER.map(id=>CATS0.find(c=>c.id===id)).filter(Boolean);
 
 /* ---------- state ---------- */
 let PN='',PROG={},cur=null;
