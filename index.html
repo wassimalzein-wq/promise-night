@@ -31,7 +31,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 #s-name{min-height:100vh;background:var(--green);color:#fff}
 #s-name.on{display:grid;place-items:center;padding:30px 18px}
 .namebox{width:100%;max-width:440px;text-align:center}
-.namebox svg{width:150px;height:150px}
+
 .namebox h1{font-size:clamp(32px,8vw,46px);margin:10px 0 6px}
 .namebox p{color:#d9efe0;margin:0 0 22px}
 #pname{width:100%;font:inherit;font-size:20px;padding:14px 16px;border:0;border-radius:16px;margin-bottom:14px;text-align:center;color:#10241a;background:#fff}
@@ -40,14 +40,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 </style>
 <section class="scr on" id="s-name">
   <div class="namebox">
-    <svg viewBox="0 0 200 200" aria-hidden="true"><g transform="translate(100 104)">
-      <path d="M0-82C16-62 22-40 14-18 10-6 8 4 8 14L-8 14C-8 4-10-6-14-18-22-40-16-62 0-82Z" fill="#f2b705" stroke="#d7262b" stroke-width="4"/>
-      <path d="M8 6C22-18 52-22 62-4 70 10 58 30 40 26 50 16 46 2 34 4 22 6 16 16 10 18Z" fill="#f2b705" stroke="#d7262b" stroke-width="4"/>
-      <path d="M-8 6C-22-18-52-22-62-4-70 10-58 30-40 26-50 16-46 2-34 4-22 6-16 16-10 18Z" fill="#f2b705" stroke="#d7262b" stroke-width="4"/>
-      <rect x="-26" y="14" width="52" height="11" rx="5" fill="#f2b705" stroke="#d7262b" stroke-width="3"/>
-      <path d="M-7 25 0 62 7 25Z" fill="#f2b705" stroke="#d7262b" stroke-width="3"/>
-      <path d="M0-52-9-36h5l-8 12h6l-9 12h30l-9-12h6l-8-12h5Z" fill="#13633a"/><rect x="-2" y="-12" width="4" height="7" fill="#7a4a1c"/>
-    </g></svg>
+    <img src="img/fleur.webp" alt="شعار جمعية الكشاف اللبناني" style="height:150px;width:auto">
     <div class="sub">جمعية الكشاف اللبناني · فوج صيدا الأول</div>
     <h1>تحضيرات ليلة الوعد</h1>
     <p>هون بتتدرّب على كل شي لازم تعرفه لليلة الوعد. اكتب اسمك الكامل لتبدأ.</p>
@@ -93,7 +86,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 </style>
 <section class="scr" id="s-home">
   <div class="top"><div class="w">
-    <div><h2 id="hello">أهلاً</h2><p class="sub" style="margin:0 0 4px">تحضيرات ليلة الوعد ⚜️</p><p id="prog"></p></div>
+    <div><h2 id="hello">أهلاً</h2><p class="sub" style="margin:0 0 4px">تحضيرات ليلة الوعد <img src="img/fleur.webp" alt="" class="fl"></p><p id="prog"></p></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="chg" id="chg">تغيير الاسم</button><button class="chg" id="rst">إعادة ضبط تقدّمي</button></div>
     <div class="pbar" style="flex-basis:100%"><i id="pbar" style="width:0"></i></div>
   </div></div>
@@ -126,6 +119,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .fc .bk{background:var(--green);color:#fff;padding:10px;font-weight:800;font-size:16px}
 .fc .bk small{display:block;font-weight:500;font-size:13px;color:#cfe9d7}
 /* fawj */
+img.fl{height:1.15em;width:auto;vertical-align:-0.2em;display:inline-block}
+.tile .ic img.fll{width:auto;height:66px;object-fit:contain}
+.tile .ic:has(img.fll){background:#fff1c7}
 .tile .ic img.hand{width:auto;height:70px;object-fit:contain;margin-top:10px}
 .tile .ic:has(img.hand){background:#fff1c7}
 .ic2 img,.fc .ph img,.tile .ic img{object-position:top}
@@ -374,19 +370,19 @@ const face=p=>`<img src="${p.img}" alt="${esc(p.ar)}">`;
 /* ---------- totem sections ---------- */
 const RG=new Set(LD.map(l=>l[1])),GN=new Set(GC.map(g=>g[0]).concat(['عادل الرواس'])),FN=new Set(FJ.map(f=>f.ar));
 const secOf=nm=>RG.has(nm)?'region':GN.has(nm)?'general':FN.has(nm)?'fawj':'old';
-const TSEC=[['region','مفوضية المنطقة','👥'],['general','المفوضية العامة','🏛️'],['fawj','قيادة فوج صيدا الأول','⚜️'],['old','القدامى','📜']];
+const TSEC=[['region','مفوضية المنطقة','👥'],['general','المفوضية العامة','🏛️'],['fawj','قيادة فوج صيدا الأول','<img src="img/fleur.webp" alt="" class="fl">'],['old','القدامى','📜']];
 const SALUTE_SVG='<svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true"><g fill="#f6cfa6" stroke="#7a4a2a" stroke-width="2.2" stroke-linejoin="round"><rect x="17" y="10" width="9" height="28" rx="4.5"/><rect x="27.5" y="5" width="9" height="33" rx="4.5"/><rect x="38" y="10" width="9" height="28" rx="4.5"/><path d="M15 34c0-4 3-6 7-6h22c4 0 7 3 7 7v8c0 9-7 15-16 15h-4c-9 0-16-6-16-15z"/><ellipse cx="45" cy="38" rx="5" ry="4"/><path d="M13 47c3-5 10-9 18-10 5-1 10-0.5 15 0.5" fill="none" stroke-width="7" stroke="#7a4a2a" stroke-linecap="round"/><path d="M13 47c3-5 10-9 18-10 5-1 10-0.5 15 0.5" fill="none" stroke-width="3.6" stroke="#f6cfa6" stroke-linecap="round"/></g><path d="M22 6l2-3M32 1v-1M42 6l-2-3" stroke="#f2b705" stroke-width="2" stroke-linecap="round"/></svg>';
 const CASTLE_SVG='<svg viewBox="0 0 64 64" style="width:100%;height:100%;margin-top:8px" aria-hidden="true"><g stroke="#7a5a2e" stroke-width="1.2" stroke-linejoin="round"><path d="M2 40h24v7H2z" fill="#d9b57c"/><path d="M5 47a3 3 0 0 1 6 0M14 47a3 3 0 0 1 6 0" fill="#3b6f9a"/><path d="M24 24h34v23H24z" fill="#dcb880"/><path d="M38 11h16v36H38z" fill="#e6c48c"/><path d="M26 19h10v28H26z" fill="#d2ab6e"/><path d="M38 11v-3h3v3h2.5v-3h3v3h2.5v-3h3v3h2v-3h-0" fill="#e6c48c"/><path d="M38 8h3v3h-3zM43.5 8h3v3h-3zM49 8h3v3h-3zM26 16h2.5v3H26zM30 16h2.5v3H30zM33.5 16h2.5v3h-2.5zM55 21h3v3h-3z" fill="#e6c48c"/></g><g fill="#5a3d1c"><path d="M44 18a2 2 0 0 1 4 0v4h-4zM44 30a2 2 0 0 1 4 0v4h-4zM29.5 26a1.5 1.5 0 0 1 3 0v3h-3zM29.5 35a1.5 1.5 0 0 1 3 0v3h-3zM55 31h2v4h-2z"/></g><path d="M0 47c4 0 4 2 8 2s4-2 8-2 4 2 8 2 4-2 8-2 4 2 8 2 4-2 8-2 4 2 8 2 4-2 8-2v17H0z" fill="#2e86c1"/><path d="M4 53c3 0 3 1.5 6 1.5S13 53 16 53M28 56c3 0 3 1.5 6 1.5s3-1.5 6-1.5M46 52c3 0 3 1.5 6 1.5s3-1.5 6-1.5" stroke="#bfe3f7" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>';
 const PATCH_SVG='<svg viewBox="0 0 64 64" style="width:80%;height:80%" aria-hidden="true"><rect x="5" y="9" width="54" height="46" rx="4" fill="#15151a"/><rect x="9" y="13" width="46" height="38" rx="1.5" fill="#5db6e6"/><path d="M27 22c9-3 16 1 16 9 0 7-4 11-8 13h-5l1-6 2-8z" fill="#2a2420"/><path d="M19 51c2-7 7-11 13-12h4c8 1 13 5 15 12z" fill="#f2d36c"/><path d="M25 35c3 2 5 3 9 3l-1 6c-3 0-6-2-8-4z" fill="#2a2420"/><path d="M28 23c-3 1-5 3-6 5l-.8 2.2 1.6.9-1.2 1.6 1.6 1-.4 2.8c1 2 4 3 7 3l2-8z" fill="#c8452c"/><path d="M23 23.5l20-3v4l-19.5 3z" fill="#f4efe6"/><g fill="#c8452c"><circle cx="28" cy="24.2" r=".9"/><circle cx="32" cy="23.6" r=".9"/><circle cx="36" cy="23" r=".9"/><circle cx="40" cy="22.4" r=".9"/></g><path d="M42 21c2-5 6-9 9-8 1 3-3 8-7 11z" fill="#d8392b"/><path d="M44 19c2-2 4-4 6-5" stroke="#8e1f17" stroke-width=".8" fill="none"/></svg>';
-const ASF_ICON='<svg viewBox="0 0 84 84" style="width:100%;height:100%" aria-hidden="true"><rect width="84" height="28" fill="#e0251b"/><rect y="28" width="84" height="28" fill="#ffd500"/><rect y="56" width="84" height="28" fill="#2a9a3a"/><g transform="translate(42 44) scale(.36)" fill="#fff" stroke="#13633a" stroke-width="5"><path d="M0-82C16-62 22-40 14-18 10-6 8 4 8 14L-8 14C-8 4-10-6-14-18-22-40-16-62 0-82Z"/><path d="M8 6C22-18 52-22 62-4 70 10 58 30 40 26 50 16 46 2 34 4 22 6 16 16 10 18Z"/><path d="M-8 6C-22-18-52-22-62-4-70 10-58 30-40 26-50 16-46 2-34 4-22 6-16 16-10 18Z"/><rect x="-26" y="14" width="52" height="11" rx="5"/><path d="M-7 25 0 62 7 25Z"/></g></svg>';
+const ASF_ICON='<svg viewBox="0 0 84 84" style="width:100%;height:100%" aria-hidden="true"><rect width="84" height="28" fill="#e0251b"/><rect y="28" width="84" height="28" fill="#ffd500"/><rect y="56" width="84" height="28" fill="#2a9a3a"/><image href="img/fleur.webp" x="22" y="13" width="40" height="58"/></svg>';
 const S1_ICON='<svg viewBox="0 0 84 84" style="width:100%;height:100%" aria-hidden="true"><rect width="84" height="28" fill="#e0251b"/><rect y="28" width="84" height="28" fill="#ffd500"/><rect y="56" width="84" height="28" fill="#2a9a3a"/><text x="42" y="55" text-anchor="middle" direction="ltr" font-family="Tajawal,Arial,sans-serif" font-weight="800" font-size="34" fill="#fff" stroke="#13633a" stroke-width="3" paint-order="stroke">S1</text></svg>';
 /* ---------- categories ---------- */
  const CATS0=[
  {id:'tot',n:'الألقاب الكشفية',ic:'🦅',cls:'c-x',pane:'tot',svg:PATCH_SVG},
- {id:'fawj',n:'قيادة فوج صيدا الأول',ic:'⚜️',cls:'c-x',pane:'fawj',svg:S1_ICON},
+ {id:'fawj',n:'قيادة فوج صيدا الأول',ic:'',cls:'c-x',pane:'fawj',svg:S1_ICON},
  {id:'leaders',n:'مفوضية المنطقة',ic:'👥',cls:'c-s',pane:'leaders',svg:CASTLE_SVG},
  {id:'general',n:'المفوضية العامة',ic:'🏛️',cls:'c-x',pane:'general',svg:ASF_ICON},
- {id:'oath',n:'القسم والشريعة',ic:'⚜️',cls:'c-x',pane:'oath'},
+ {id:'oath',n:'القسم والشريعة',ic:'',cls:'c-x',pane:'oath',svg:'<img class="fll" src="img/fleur.webp" alt="">'},
  {id:'salute',n:'التحية الكشفية',ic:'🖐️',cls:'c-x',pane:'salute',svg:'<img class="hand" src="img/salute_hand.png" alt="">'},
  {id:'history',n:'تاريخ اللورد',ic:'📜',cls:'c-x',pane:'history'},
  {id:'badges',n:'الشارات',ic:'🎖️',cls:'c-x',pane:'badges'}];
@@ -406,7 +402,7 @@ $('#chg').onclick=()=>{$('#nerr').textContent='';go('name');$('#pname').focus()}
 /* ---------- home ---------- */
 const home=()=>{const done=CATS.filter(c=>PROG[c.id]).length;
   $('#hello').textContent='أهلاً '+PN.split(' ')[0]+' 👋';
-  $('#prog').textContent=done===CATS.length?'خلصت كل الفئات! ⚜️ فيك تعيد أي فئة لتحسّن نتيجتك':`خلصت ${done} من ${CATS.length} فئات`;
+  $('#prog').innerHTML=done===CATS.length?'خلصت كل الفئات! <img src=\"img/fleur.webp\" alt=\"\" class=\"fl\"> فيك تعيد أي فئة لتحسّن نتيجتك':`خلصت ${done} من ${CATS.length} فئات`;
   $('#pbar').style.width=done/CATS.length*100+'%';
   $('#tiles').innerHTML=CATS.map(c=>{const p=PROG[c.id];return `<button class="tile ${p?'done':''}" data-c="${c.id}"><span class="ic ${c.cls}">${c.svg?c.svg:c.img?`<img src="${c.img}" alt="">`:`<span class="emo">${c.ic}</span>`}</span><b>${c.n}</b><span class="st">${p?`خلصتها · أفضل نتيجة ${p.b}%`:'ما بلّشت بعد'}</span></button>`}).join('');
   go('home');webBoss()};
@@ -419,7 +415,7 @@ $('#rst').onclick=async()=>{const r=$('#rst');if(!rstArm){rstArm=1;r.textContent
   home()};
 
 /* ---------- study ---------- */
-const ldCard=(name,role,t,b,img)=>`<div class="ld big"><span class="ic2 ${!img&&t?CAT[animalOf(t).c][2]:''}">${img?`<img src="${img}" alt="${esc(name)}">`:t?pic(animalOf(t)):'<span class="emo">⚜️</span>'}</span><div><h4>${esc(name)}</h4><div class="rl" style="font-weight:700;color:var(--ink)">${esc(role)}</div>${t?`<div class="tt">${esc(t)}</div>`:''}${b?`<div>${bdg(b[0],b[1])} <span class="num">${desc(b[0],b[1])}</span></div>`:''}</div></div>`;
+const ldCard=(name,role,t,b,img)=>`<div class="ld big"><span class="ic2 ${!img&&t?CAT[animalOf(t).c][2]:''}">${img?`<img src="${img}" alt="${esc(name)}">`:t?pic(animalOf(t)):'<img src="img/fleur.webp" alt="" style="width:auto;height:70%;object-fit:contain">'}</span><div><h4>${esc(name)}</h4><div class="rl" style="font-weight:700;color:var(--ink)">${esc(role)}</div>${t?`<div class="tt">${esc(t)}</div>`:''}${b?`<div>${bdg(b[0],b[1])} <span class="num">${desc(b[0],b[1])}</span></div>`:''}</div></div>`;
 $('#lds').innerHTML=LD.map(([k,name,role,t,b,f])=>ldCard(name,role,t,b,'img/c/r_'+f+'.webp')).join('');
 $('#gcs').innerHTML=GC.map(([name,role,t,b,img])=>ldCard(name,role,t,b,img)).join('');
 $('#fj').innerHTML=[...new Set(FJ.map(p=>p.u))].map(u=>{const L=FJ.filter(p=>p.u===u);return `<h3 class="unit">${u} ${bdg(...L[0].b)}</h3><div class="lds">${L.map(p=>`<div class="ld big"><span class="ic2">${face(p)}</span><div><h4>${esc(p.ar)}</h4><div class="en">${esc(p.en)}</div><div class="rl" style="font-weight:700;color:var(--ink)">${esc(p.r)}</div>${p.t?`<div class="tt">${esc(p.t)}</div>`:''}<div>${bdg(...p.b)} <span class="num">${desc(...p.b)}</span></div></div></div>`).join('')}</div>`}).join('');
@@ -540,7 +536,7 @@ $('#qplay').addEventListener('click',e=>{const b=e.target.closest('.opts button'
   if(e.target.id==='tohome')home()});
 const done=()=>{const pc=Math.round(score/Q.length*100),old=PROG[cur.id],rec=!old||pc>old.b;
   PROG[cur.id]={b:rec?pc:old.b,l:pc,n:(old?.n||0)+1};saveLocal();
-  const msg=pc===100?'ممتاز! ⚜️':pc>=80?'رائع جداً! 🦅':pc>=50?'جيد! راجع أخطاءك 🐾':'ارجع ادرس شوي وجرّب كمان مرة 💪';
+  const msg=pc===100?'ممتاز! <img src=\"img/fleur.webp\" alt=\"\" class=\"fl\">':pc>=80?'رائع جداً! 🦅':pc>=50?'جيد! راجع أخطاءك 🐾':'ارجع ادرس شوي وجرّب كمان مرة 💪';
   $('#qplay').innerHTML=`<div class="res"><div class="prog"><i style="width:100%"></i></div><p style="margin:0;font-weight:800;color:var(--ok)">✓ خلصت فئة «${cur.n}»</p><div class="score">${pc}%</div><p style="font-size:20px;font-weight:800;margin:6px 0">${score} من ${Q.length} — ${msg}</p>${rec&&old?'<p class="num">رقم قياسي جديد لهالفئة!</p>':''}<p class="num" id="savemsg"></p><div class="row"><button class="go" id="tohome">الفئة التالية</button><button class="go alt" id="again">أعد الامتحان</button><button class="go alt" id="restudy">ارجع ادرس</button></div>${wrong.length?`<div class="rev"><h3 style="font-size:22px">راجع أخطاءك</h3>${wrong.map(w=>`<div>${esc(w.q)}<br>جوابك: <b>${esc(w.y)}</b> · الصحيح: <em>${esc(w.a)}</em></div>`).join('')}</div>`:''}</div>`;
   saveDB()};
 
