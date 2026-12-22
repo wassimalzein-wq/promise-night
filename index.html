@@ -86,7 +86,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 </style>
 <section class="scr" id="s-home">
   <div class="top"><div class="w">
-    <div><h2 id="hello">أهلاً</h2><p class="sub" style="margin:0 0 4px">تحضيرات ليلة الوعد <img src="img/fleur.webp" alt="" class="fl"></p><p id="prog"></p></div>
+    <div><h2 id="hello">تحية كشفية</h2><p class="sub" style="margin:0 0 4px">تحضيرات ليلة الوعد <img src="img/fleur.webp" alt="" class="fl"></p><p id="prog"></p></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="chg" id="chg">تغيير الاسم</button><button class="chg" id="rst">إعادة ضبط تقدّمي</button></div>
     <div class="pbar" style="flex-basis:100%"><i id="pbar" style="width:0"></i></div>
   </div></div>
@@ -376,6 +376,9 @@ const CASTLE_SVG='<svg viewBox="0 0 64 64" style="width:100%;height:100%;margin-
 const PATCH_SVG='<svg viewBox="0 0 64 64" style="width:80%;height:80%" aria-hidden="true"><rect x="5" y="9" width="54" height="46" rx="4" fill="#15151a"/><rect x="9" y="13" width="46" height="38" rx="1.5" fill="#5db6e6"/><path d="M27 22c9-3 16 1 16 9 0 7-4 11-8 13h-5l1-6 2-8z" fill="#2a2420"/><path d="M19 51c2-7 7-11 13-12h4c8 1 13 5 15 12z" fill="#f2d36c"/><path d="M25 35c3 2 5 3 9 3l-1 6c-3 0-6-2-8-4z" fill="#2a2420"/><path d="M28 23c-3 1-5 3-6 5l-.8 2.2 1.6.9-1.2 1.6 1.6 1-.4 2.8c1 2 4 3 7 3l2-8z" fill="#c8452c"/><path d="M23 23.5l20-3v4l-19.5 3z" fill="#f4efe6"/><g fill="#c8452c"><circle cx="28" cy="24.2" r=".9"/><circle cx="32" cy="23.6" r=".9"/><circle cx="36" cy="23" r=".9"/><circle cx="40" cy="22.4" r=".9"/></g><path d="M42 21c2-5 6-9 9-8 1 3-3 8-7 11z" fill="#d8392b"/><path d="M44 19c2-2 4-4 6-5" stroke="#8e1f17" stroke-width=".8" fill="none"/></svg>';
 const ASF_ICON='<svg viewBox="0 0 84 84" style="width:100%;height:100%" aria-hidden="true"><rect width="84" height="28" fill="#e0251b"/><rect y="28" width="84" height="28" fill="#ffd500"/><rect y="56" width="84" height="28" fill="#2a9a3a"/><image href="img/fleur.webp" x="22" y="13" width="40" height="58"/></svg>';
 const S1_ICON='<svg viewBox="0 0 84 84" style="width:100%;height:100%" aria-hidden="true"><rect width="84" height="28" fill="#e0251b"/><rect y="28" width="84" height="28" fill="#ffd500"/><rect y="56" width="84" height="28" fill="#2a9a3a"/><text x="42" y="55" text-anchor="middle" direction="ltr" font-family="Tajawal,Arial,sans-serif" font-weight="800" font-size="34" fill="#fff" stroke="#13633a" stroke-width="3" paint-order="stroke">S1</text></svg>';
+const FEM=new Set(['حنين حجازي','رسيل حبش','هلا عزام','يارا حسن','لانا حجازي','جويل وزني','سلمى مرعي','لين حجازي','غيدا مكي','سبين بخور','فرح جبيلي','غيدا موسى','أميرة ديراني','لارا حجازي','بوليت الأشقر','سارة نادر','مي رزق','ليلى مروّه','ريم وهبي','يارا الزقة','نور سالم','ميليسا الياس','آلاء قبلاوي','جيني شلغانيان','لبنى لطفي المرابط','لبنى الدادا','لينور الحريري','رهام إسماعيل','عروب بديع','مريانا عنتر','نور الحلبي','هدى اسماعيل','آية الأسدي','ريم عسيران']);
+const L=nm=>(FEM.has(nm)?'القائدة ':'القائد ')+nm;
+const WHO=nm=>FEM.has(nm)?'مين هيدي القائدة؟':'مين هيدا القائد؟';
 /* ---------- categories ---------- */
  const CATS0=[
  {id:'tot',n:'الألقاب الكشفية',ic:'🦅',cls:'c-x',pane:'tot',svg:PATCH_SVG},
@@ -401,7 +404,7 @@ $('#chg').onclick=()=>{$('#nerr').textContent='';go('name');$('#pname').focus()}
 
 /* ---------- home ---------- */
 const home=()=>{const done=CATS.filter(c=>PROG[c.id]).length;
-  $('#hello').textContent='أهلاً '+PN.split(' ')[0]+' 👋';
+  $('#hello').innerHTML='تحية كشفية '+esc(PN.split(' ')[0])+' <span style="display:inline-grid;place-items:center;background:#fff1c7;border-radius:50%;width:1.35em;height:1.35em;vertical-align:-0.3em"><img src="img/salute_hand.png" alt="" style="height:1.05em;width:auto"></span>';
   $('#prog').innerHTML=done===CATS.length?'خلصت كل الفئات! <img src=\"img/fleur.webp\" alt=\"\" class=\"fl\"> فيك تعيد أي فئة لتحسّن نتيجتك':`خلصت ${done} من ${CATS.length} فئات`;
   $('#pbar').style.width=done/CATS.length*100+'%';
   $('#tiles').innerHTML=CATS.map(c=>{const p=PROG[c.id];return `<button class="tile ${p?'done':''}" data-c="${c.id}"><span class="ic ${c.cls}">${c.svg?c.svg:c.img?`<img src="${c.img}" alt="">`:`<span class="emo">${c.ic}</span>`}</span><b>${c.n}</b><span class="st">${p?`خلصتها · أفضل نتيجة ${p.b}%`:'ما بلّشت بعد'}</span></button>`}).join('');
@@ -415,17 +418,17 @@ $('#rst').onclick=async()=>{const r=$('#rst');if(!rstArm){rstArm=1;r.textContent
   home()};
 
 /* ---------- study ---------- */
-const ldCard=(name,role,t,b,img)=>`<div class="ld big"><span class="ic2 ${!img&&t?CAT[animalOf(t).c][2]:''}">${img?`<img src="${img}" alt="${esc(name)}">`:t?pic(animalOf(t)):'<img src="img/fleur.webp" alt="" style="width:auto;height:70%;object-fit:contain">'}</span><div><h4>${esc(name)}</h4><div class="rl" style="font-weight:700;color:var(--ink)">${esc(role)}</div>${t?`<div class="tt">${esc(t)}</div>`:''}${b?`<div>${bdg(b[0],b[1])} <span class="num">${desc(b[0],b[1])}</span></div>`:''}</div></div>`;
+const ldCard=(name,role,t,b,img)=>`<div class="ld big"><span class="ic2 ${!img&&t?CAT[animalOf(t).c][2]:''}">${img?`<img src="${img}" alt="${esc(name)}">`:t?pic(animalOf(t)):'<img src="img/fleur.webp" alt="" style="width:auto;height:70%;object-fit:contain">'}</span><div><h4>${esc(L(name))}</h4><div class="rl" style="font-weight:700;color:var(--ink)">${esc(role)}</div>${t?`<div class="tt">${esc(t)}</div>`:''}${b?`<div>${bdg(b[0],b[1])} <span class="num">${desc(b[0],b[1])}</span></div>`:''}</div></div>`;
 $('#lds').innerHTML=LD.map(([k,name,role,t,b,f])=>ldCard(name,role,t,b,'img/c/r_'+f+'.webp')).join('');
 $('#gcs').innerHTML=GC.map(([name,role,t,b,img])=>ldCard(name,role,t,b,img)).join('');
-$('#fj').innerHTML=[...new Set(FJ.map(p=>p.u))].map(u=>{const L=FJ.filter(p=>p.u===u);return `<h3 class="unit">${u} ${bdg(...L[0].b)}</h3><div class="lds">${L.map(p=>`<div class="ld big"><span class="ic2">${face(p)}</span><div><h4>${esc(p.ar)}</h4><div class="en">${esc(p.en)}</div><div class="rl" style="font-weight:700;color:var(--ink)">${esc(p.r)}</div>${p.t?`<div class="tt">${esc(p.t)}</div>`:''}<div>${bdg(...p.b)} <span class="num">${desc(...p.b)}</span></div></div></div>`).join('')}</div>`}).join('');
+$('#fj').innerHTML=[...new Set(FJ.map(p=>p.u))].map(u=>{const LL=FJ.filter(p=>p.u===u);return `<h3 class="unit">${u} ${bdg(...LL[0].b)}</h3><div class="lds">${LL.map(p=>`<div class="ld big"><span class="ic2">${face(p)}</span><div><h4>${esc(L(p.ar))}</h4><div class="en">${esc(p.en)}</div><div class="rl" style="font-weight:700;color:var(--ink)">${esc(p.r)}</div>${p.t?`<div class="tt">${esc(p.t)}</div>`:''}<div>${bdg(...p.b)} <span class="num">${desc(...p.b)}</span></div></div></div>`).join('')}</div>`}).join('');
 $('#law').innerHTML=LAW.map((l,i)=>`<li><b>${i+1}</b>${l}</li>`).join('');
 $('#sal').innerHTML=SAL.map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('');
 $('#tl').innerHTML=HIS.map(([y,t,h])=>`<div class="${h?'hi':''}"><b>${y}</b><span>${t}</span></div>`).join('');
 $('#badges').innerHTML=[...new Set(BAD.map(b=>b.g))].map(g=>`<h3 class="bgrp">${g}</h3><table class="bt"><tbody>${BAD.filter(b=>b.g===g).map(b=>`<tr><td>${b.r}</td><td>${bdg(b.o,b.c)}</td><td>${desc(b.o,b.c)}</td></tr>`).join('')}</tbody></table>`).join('');
 const study=id=>{cur=CATS.find(c=>c.id===id);$('#stTitle').textContent=cur.n;
   document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+cur.pane));
-  if(cur.pane==='tot')$('#tg').innerHTML=TSEC.map(([k,title,ic])=>{const L=TT.filter(x=>secOf(x.n)===k);if(k==='old')L.sort((a,b)=>(a.y||9999)-(b.y||9999));return L.length?`<h3 class="unit" style="grid-column:1/-1">${ic} ${title} <span class="num">(${L.length})</span></h3>`+L.map(x=>`<div class="fc"><div class="ph ${CAT[x.a.c][2]}">${pic(x.a,x)}</div><div class="an">${esc(x.t)}</div><div class="ds">${esc(x.a.d)}</div><div class="bk"><span class="nm">${esc(x.n)}</span></div></div>`).join(''):''}).join('');
+  if(cur.pane==='tot')$('#tg').innerHTML=TSEC.map(([k,title,ic])=>{const LL=TT.filter(x=>secOf(x.n)===k);if(k==='old')LL.sort((a,b)=>(a.y||9999)-(b.y||9999));return LL.length?`<h3 class="unit" style="grid-column:1/-1">${ic} ${title} <span class="num">(${LL.length})</span></h3>`+LL.map(x=>`<div class="fc"><div class="ph ${CAT[x.a.c][2]}">${pic(x.a,x)}</div><div class="an">${esc(x.t)}</div><div class="ds">${esc(x.a.d)}</div><div class="bk"><span class="nm">${esc(L(x.n))}</span></div></div>`).join(''):''}).join('');
   go('study')};
 $('#toQuiz').onclick=()=>startQuiz();
 
@@ -486,9 +489,6 @@ let Q=[],i=0,score=0,wrong=[];
 const any=(...f)=>{const g=f.filter(Boolean);return pick(g)()};
 const TOT_FOCUS=new Set(['بوليت الأشقر','شربل شيباني','عبد الحميد المقدح','الياس غرّه']);
 const totPeople=()=>TT.filter(x=>RG.has(x.n)||TOT_FOCUS.has(x.n));
-const FEM=new Set(['حنين حجازي','رسيل حبش','هلا عزام','يارا حسن','لانا حجازي','جويل وزني','سلمى مرعي','لين حجازي','غيدا مكي','سبين بخور','فرح جبيلي','غيدا موسى','أميرة ديراني','لارا حجازي','بوليت الأشقر','سارة نادر','مي رزق','ليلى مروّه','ريم وهبي','يارا الزقة','نور سالم','ميليسا الياس','آلاء قبلاوي','جيني شلغانيان','لبنى لطفي المرابط','لبنى الدادا','لينور الحريري','رهام إسماعيل','عروب بديع','مريانا عنتر','نور الحلبي','هدى اسماعيل','آية الأسدي','ريم عسيران']);
-const L=nm=>(FEM.has(nm)?'القائدة ':'القائد ')+nm;
-const WHO=nm=>FEM.has(nm)?'مين هيدي القائدة؟':'مين هيدا القائد؟';
 const BUILD={
  fawj:()=>FJ.flatMap(p=>{const r=desc(...p.b),qs=[any(
    ()=>({p:face(p),q:WHO(p.ar),a:L(p.ar),o:opts(L(p.ar),FJ.map(x=>L(x.ar)))}),
