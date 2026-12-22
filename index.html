@@ -269,13 +269,14 @@ body{background:var(--bg);letter-spacing:0}
 .tri{height:4px;background:linear-gradient(90deg,#e0251b 0 33.3%,#ffd500 33.3% 66.6%,#2a9a3a 66.6%)}
 /* name screen */
 #s-name{background:radial-gradient(1200px 600px at 80% -10%,#1d7a50 0,transparent 60%),linear-gradient(160deg,#0e4a2f,#08301e)}
-.namebox.card{background:var(--card);color:var(--ink);border-radius:28px;padding:34px 26px 26px;box-shadow:0 30px 80px rgb(0 0 0/.35);position:relative;overflow:hidden}
+.namebox.card{background:#ffffff;color:#0f1f17;color-scheme:light;border-radius:28px;padding:34px 26px 26px;box-shadow:0 30px 80px rgb(0 0 0/.35);position:relative;overflow:hidden}
 .namebox.card::before{content:"";position:absolute;inset:0 0 auto;height:6px;background:linear-gradient(90deg,#e0251b 0 33.3%,#ffd500 33.3% 66.6%,#2a9a3a 66.6%)}
-.namebox.card h1{color:var(--green);font-size:clamp(30px,7vw,40px)}
-.namebox.card p{color:var(--mut)}
-.namebox.card .sub{color:var(--green2)}
-.namebox.card #pname{background:var(--soft);border:2px solid var(--line);color:var(--ink)}
-.namebox.card #pname:focus{border-color:var(--green2);outline:0}
+.namebox.card h1{color:#0e4a2f;font-size:clamp(30px,7vw,40px)}
+.namebox.card p{color:#3f5247}
+.namebox.card .sub{color:#17734a}
+.namebox.card #pname{background:#f3f6f4;border:2px solid #d5ddd8;color:#0f1f17}
+.namebox.card #pname:focus{border-color:#17734a;outline:0}
+.namebox.card #pname::placeholder{color:#7a8a80}
 .namebox.card .go{background:var(--green);color:#fff}
 #nerr{color:var(--red)}
 /* home header */
@@ -343,6 +344,14 @@ body{background:var(--bg);letter-spacing:0}
 .res-ring .rg-sm{fill:var(--mut)}
 .lb{background:var(--card);box-shadow:var(--sh);border:1px solid var(--line)}
 @media(max-width:520px){.hero{grid-template-columns:minmax(0,1fr) 96px}.ring .rg{width:96px;height:96px}.tile .ic{width:56px;height:56px}}
+
+/* dark-mode readability */
+:root{--acc:light-dark(#17734a,#9be7bb)}
+.stat b,.unit,.nmb,.tl b{color:var(--acc)}
+.chip{color:var(--acc);background:light-dark(var(--soft),rgb(255 255 255/.10))}
+.tile.part .chip{background:light-dark(#fff4d6,rgb(233 169 0/.18));color:light-dark(#8a6200,#ffd75a)}
+.tile .meta,.stat span,.sect span,.num{color:light-dark(#5c6f63,#b9cdbf)}
+.tile .tb b,.hd h3,.sect,.qtext{color:var(--ink)}
 </style>
 <script>
 {
