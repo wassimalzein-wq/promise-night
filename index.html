@@ -232,6 +232,8 @@ img.fl{height:1.15em;width:auto;vertical-align:-0.2em;display:inline-block}
 .rev{text-align:start;margin-top:18px}.rev div{border-bottom:1px solid var(--line);padding:10px 0;font-size:15px}
 .rev b{color:var(--red)}.rev em{font-style:normal;color:var(--ok);font-weight:800}
 .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+.redo{margin:14px auto 0;max-width:520px;background:#fff4d6;color:#5a3d00;border:2px solid var(--gold);border-radius:16px;padding:12px 14px;font-size:16px;line-height:1.5}
+.redo b{display:block;color:var(--red);font-size:18px;margin-bottom:2px}
 .bigb .bdg{width:150px;height:36px}
 </style>
 <section class="scr" id="s-quiz">
@@ -537,7 +539,7 @@ $('#qplay').addEventListener('click',e=>{const b=e.target.closest('.opts button'
 const done=()=>{const pc=Math.round(score/Q.length*100),old=PROG[cur.id],rec=!old||pc>old.b;
   PROG[cur.id]={b:rec?pc:old.b,l:pc,n:(old?.n||0)+1};saveLocal();
   const msg=pc===100?'ممتاز! <img src=\"img/fleur.webp\" alt=\"\" class=\"fl\">':pc>=80?'رائع جداً! 🦅':pc>=50?'جيد! راجع أخطاءك 🐾':'ارجع ادرس شوي وجرّب كمان مرة 💪';
-  $('#qplay').innerHTML=`<div class="res"><div class="prog"><i style="width:100%"></i></div><p style="margin:0;font-weight:800;color:var(--ok)">✓ خلصت فئة «${cur.n}»</p><div class="score">${pc}%</div><p style="font-size:20px;font-weight:800;margin:6px 0">${score} من ${Q.length} — ${msg}</p>${rec&&old?'<p class="num">رقم قياسي جديد لهالفئة!</p>':''}<p class="num" id="savemsg"></p><div class="row"><button class="go" id="tohome">الفئة التالية</button><button class="go alt" id="again">أعد الامتحان</button><button class="go alt" id="restudy">ارجع ادرس</button></div>${wrong.length?`<div class="rev"><h3 style="font-size:22px">راجع أخطاءك</h3>${wrong.map(w=>`<div>${esc(w.q)}<br>جوابك: <b>${esc(w.y)}</b> · الصحيح: <em>${esc(w.a)}</em></div>`).join('')}</div>`:''}</div>`;
+  $('#qplay').innerHTML=`<div class="res"><div class="prog"><i style="width:100%"></i></div><p style="margin:0;font-weight:800;color:var(--ok)">✓ خلصت فئة «${cur.n}»</p><div class="score">${pc}%</div><p style="font-size:20px;font-weight:800;margin:6px 0">${score} من ${Q.length} — ${msg}</p>${rec&&old?'<p class="num">رقم قياسي جديد لهالفئة!</p>':''}<p class="num" id="savemsg"></p>${pc<100?`<div class="redo"><b>لازم توصل لـ 100% ⚡</b>ننصحك ترجع تدرس الفئة وتعيد الامتحان لحتى تجاوب على كل الأسئلة صح.</div><div class="row"><button class="go" id="restudy">ارجع ادرس</button><button class="go" id="again">أعد الامتحان</button><button class="go alt" id="tohome">الرئيسية</button></div>`:`<div class="row"><button class="go" id="tohome">الفئة التالية</button><button class="go alt" id="again">أعد الامتحان</button><button class="go alt" id="restudy">ارجع ادرس</button></div>`}${wrong.length?`<div class="rev"><h3 style="font-size:22px">راجع أخطاءك</h3>${wrong.map(w=>`<div>${esc(w.q)}<br>جوابك: <b>${esc(w.y)}</b> · الصحيح: <em>${esc(w.a)}</em></div>`).join('')}</div>`:''}</div>`;
   saveDB()};
 
 /* ---------- shared leaderboard ---------- */
