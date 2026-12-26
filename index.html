@@ -249,6 +249,9 @@ img.fl{height:1.15em;width:auto;vertical-align:-0.2em;display:inline-block}
 </section>
 
 <style id="theme">
+.delx{border:0;background:light-dark(#fde8e8,rgb(212 42 42/.18));color:var(--red);font-weight:800;border-radius:999px;min-width:36px;min-height:32px;padding:0 10px;cursor:pointer;font:inherit;font-size:13px}
+.delx.arm{background:var(--red);color:#fff}
+
 .nmb{background:none;border:0;padding:0;font:inherit;font-weight:800;color:var(--green2);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:32px}
 .sc tr.clk{cursor:pointer}.sc tr.clk:hover td{background:color-mix(in srgb,var(--gold) 10%,transparent)}
 .rep{margin-top:16px;border-top:2px solid var(--line);padding-top:14px}
@@ -675,7 +678,7 @@ const sum=p=>own(p).reduce((a,x)=>a+(Number(x?.b)||0),0);
 let LBROWS=[];
 const drawLB=rows=>{rows=rows.map(r=>({...r,d:own(r.c).length,t:sum(r.c)})).sort((a,b)=>b.d-a.d||b.t-a.t);LBROWS=rows;
   const cl=v=>v==null?'':v>=80?'ok2':v<50?'lo':'';
-  $('#sc').innerHTML=`<thead><tr><th>الاسم</th><th>خلص</th><th>المعدّل</th>${CATS.map(c=>`<th>${c.n}</th>`).join('')}<th>آخر مرة</th></tr></thead><tbody>${rows.map((r,ri)=>`<tr class="clk" data-i="${ri}"><td><button class="nmb" data-i="${ri}">${esc(r.name||'—')}</button></td><td>${r.d}/${CATS.length}</td><td class="${cl(r.d?Math.round(r.t/r.d):null)}">${r.d?Math.round(r.t/r.d)+'%':'—'}</td>${CATS.map(c=>{const x=r.c&&r.c[c.id];const b=x?Number(x.b)||0:null;return `<td class="${cl(b)}">${x?b+'%'+(x.n>1?` <span class="num">×${Number(x.n)||1}</span>`:''):'—'}</td>`}).join('')}<td class="num">${r.at?new Date(Number(r.at)).toLocaleDateString('ar-LB',{day:'numeric',month:'short'}):''}</td></tr>`).join('')}</tbody>`;
+  $('#sc').innerHTML=`<thead><tr><th>الاسم</th><th>خلص</th><th>المعدّل</th>${CATS.map(c=>`<th>${c.n}</th>`).join('')}<th>آخر مرة</th><th>شيل</th></tr></thead><tbody>${rows.map((r,ri)=>`<tr class="clk" data-i="${ri}"><td><button class="nmb" data-i="${ri}">${esc(r.name||'—')}</button></td><td>${r.d}/${CATS.length}</td><td class="${cl(r.d?Math.round(r.t/r.d):null)}">${r.d?Math.round(r.t/r.d)+'%':'—'}</td>${CATS.map(c=>{const x=r.c&&r.c[c.id];const b=x?Number(x.b)||0:null;return `<td class="${cl(b)}">${x?b+'%'+(x.n>1?` <span class="num">×${Number(x.n)||1}</span>`:''):'—'}</td>`}).join('')}<td class="num">${r.at?new Date(Number(r.at)).toLocaleDateString('ar-LB',{day:'numeric',month:'short'}):''}</td><td><button class="delx" data-del="${ri}" aria-label="شيل من النتائج">✕</button></td></tr>`).join('')}</tbody>`;
   lbNote(rows.length?`${rows.length} كشاف قدّموا امتحانات · الأخضر 80% وفوق، الأحمر تحت 50%`:'ما حدا قدّم امتحان بعد.')};
 const tmo=setTimeout(()=>{if(!UID)lbNote('النتائج غير متاحة الآن. تأكد أنك مسجّل الدخول في Claude.')},10000);
 const saveDB=async()=>{const m=$('#savemsg');if(WEB){try{const r=await webSave();if(m)m.textContent=r.ok?'✓ انحفظت نتيجتك':'النتيجة محفوظة على جهازك.'}catch(e){if(m)m.textContent='النتيجة محفوظة على جهازك.'}return}if(!DB||!UID){if(m)m.textContent='النتيجة محفوظة على جهازك.';return}
@@ -698,7 +701,14 @@ const report=r=>{const own2=CATS.filter(c=>r.c&&r.c[c.id]);
     return `<div class="rc ${l===100?'ok':''}"><div class="rc-h"><b>${c.n}</b><span class="chips"><span class="chip">آخر نتيجة ${l}%</span><span class="chip">أفضل ${b}%</span><span class="chip">${Number(x.n)||1} محاولة</span></span></div>${x.t?`<span class="num">آخر محاولة: ${fmtD(x.t)}</span>`:''}${
       l===100?'<p class="allok">✓ آخر محاولة كل الأسئلة صح</p>':w?`<p class="num" style="margin:8px 0 4px">غلط بـ ${w.length} ${x.q?'من '+Number(x.q):''} أسئلة بآخر محاولة:</p><ol class="wl">${w.map(e=>`<li><div class="wq">${esc(e.q)}</div><div>جوابه: <b class="wy">${esc(e.y)}</b></div><div>الصحيح: <b class="wa">${esc(e.a)}</b></div></li>`).join('')}</ol>`:'<p class="num">ما في تفاصيل لهالمحاولة لأنها صارت قبل ما نزيد التقرير.</p>'}</div>`}).join('')}</div>`;
   $('#repx').onclick=()=>{$('#rep').innerHTML=''};$('#rep').scrollIntoView({behavior:'smooth',block:'start'})};
-$('#sc').addEventListener('click',e=>{const t=e.target.closest('[data-i]');if(t&&LBROWS[t.dataset.i])report(LBROWS[t.dataset.i])});
+$('#sc').addEventListener('click',async e=>{const d=e.target.closest('[data-del]');if(d){e.stopPropagation();const r=LBROWS[d.dataset.del];if(!r)return;
+    if(!d.classList.contains('arm')){document.querySelectorAll('.delx.arm').forEach(x=>{x.classList.remove('arm');x.textContent='✕'});d.classList.add('arm');d.textContent='متأكد؟';setTimeout(()=>{if(d.isConnected){d.classList.remove('arm');d.textContent='✕'}},4000);return}
+    d.disabled=true;d.textContent='…';
+    try{if(WEB){const q=await fetch('/api/scores?id='+encodeURIComponent(r.id)+'&viewer='+encodeURIComponent(PN),{method:'DELETE'});if(!q.ok)throw 0;await webLoad()}else{await DB.doc('scores/'+r.id).delete()}
+      if($('#rep').innerHTML&&$('#rep h3')&&$('#rep h3').textContent===(r.name||'—'))$('#rep').innerHTML=''}
+    catch(err){d.disabled=false;d.textContent='✕';lbNote('ما قدرنا نشيله، جرّب مرة تانية.')}
+    return}
+  const t=e.target.closest('[data-i]');if(t&&LBROWS[t.dataset.i])report(LBROWS[t.dataset.i])});
 }
 </script>
 </body>
