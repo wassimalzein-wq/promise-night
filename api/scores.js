@@ -3,13 +3,13 @@
 // (Vercel → project → Storage → Upstash Redis). Vercel adds the env vars below by itself.
 //
 // POST   /api/scores            body {id, name, c}  → saves one scout's progress
-// GET    /api/scores?viewer=..  → all scouts' progress, only when viewer is "ch.wassim"
+// GET    /api/scores?viewer=..  → all scouts' progress, only when viewer is one of LEADERS
 // DELETE /api/scores?id=..      → removes one scout's progress (their own reset button)
 
 const REDIS_URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
 const REDIS_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
 const KEY = 'pn:scores';
-const LEADER = 'ch.wassim';
+const LEADERS = ['ch.wassim', 'ch.raed'];
 
 async function redis(command) {
   const r = await fetch(REDIS_URL, {
@@ -60,7 +60,7 @@ module.exports = async (req, res) => {
     }
     if (req.method === 'GET') {
       const viewer = String(req.query.viewer || '').toLowerCase().replace(/\s+/g, '');
-      if (viewer !== LEADER) return res.status(403).json({ error: 'forbidden' });
+      if (!LEADERS.includes(viewer)) return res.status(403).json({ error: 'forbidden' });
       const flat = (await redis(['HGETALL', KEY])) || [];
       const rows = [];
       for (let i = 0; i < flat.length; i += 2) {
