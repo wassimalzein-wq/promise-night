@@ -7,6 +7,6 @@ Static site: open `index.html`. Deploy on Vercel with no build step.
 ## Scores for the leader
 
 Scouts' quiz results are saved by `api/scores.js` into an Upstash Redis database.
-Typing the name **ch.wassim** or **ch.raed** on the site shows everyone's results.
+Typing the name **ch.wassim**, **ch.raed** or **ch.lana** on the site shows everyone's results.
 
 One-time setup on Vercel: project → **Storage** → **Create Database** → **Upstash for Redis** (free plan) → connect it to this project → **Redeploy**.
