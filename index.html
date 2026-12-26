@@ -666,7 +666,7 @@ let DB=null,UID=null;
 /* web mode (outside Claude, e.g. Vercel): scores go to /api/scores; typing ch.wassim as the name shows everyone's results */
 const WEB=!(window.claude&&window.claude.use);
 let WID='';try{WID=localStorage.getItem('pn_id')||'';if(!WID){WID=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('pn_id',WID)}}catch(e){WID=WID||Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('')}
-const LEADERS=['ch.wassim','ch.raed','ch.lana'];
+const LEADERS=['ch.wassim','ch.raed','ch.lana','ch.salma','ch.joelle'];
 const isBoss=()=>LEADERS.includes(PN.toLowerCase().replace(/\s+/g,''));
 const webSave=()=>fetch('/api/scores',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:WID,name:PN,c:PROG})});
 let webTimer=null;

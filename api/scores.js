@@ -9,7 +9,7 @@
 const REDIS_URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
 const REDIS_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
 const KEY = 'pn:scores';
-const LEADERS = ['ch.wassim', 'ch.raed', 'ch.lana'];
+const LEADERS = ['ch.wassim', 'ch.raed', 'ch.lana', 'ch.salma', 'ch.joelle'];
 
 async function redis(command) {
   const r = await fetch(REDIS_URL, {
